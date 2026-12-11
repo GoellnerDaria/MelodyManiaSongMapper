@@ -28,7 +28,15 @@ out/
 *.ogg
 *.m4a
 *.opus
-eval/refs/*/audio*
+# A Reference folder holds only chart.txt + meta.json in git; originals live in eval/refs_src/
+eval/refs/*/*
+!eval/refs/*/chart.txt
+!eval/refs/*/meta.json
+eval/refs_src/
+# Video never goes into git either
+*.mp4
+*.mkv
+*.webm
 
 
 # Editors / OS

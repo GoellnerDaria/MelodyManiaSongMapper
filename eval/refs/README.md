@@ -12,6 +12,19 @@ eval/refs/<id>/
   audio.mp3     # gitignored; or set "audio": "/abs/path.mp3" in meta.json
 ```
 
+## Adding a Reference
+
+```sh
+uv run python eval/import_ref.py "<song folder>" [--artist "Fixed Name"] [--split dev|test] [--id ID]
+```
+
+The song folder holds one chart `.txt`, the audio its `#MP3`/`#AUDIO` header names, and optionally
+the `.usdb` file the USDB syncer writes (gives `usdb_id` and the YouTube source). The script copies
+the chart and audio into `eval/refs/<id>/`, writes `meta.json` with a sync block that records the
+chart as delivered (`gap_delta_ms: 0`), refuses duets, and never overwrites an existing Reference.
+Your own charts get `"method": "own", "usdb_id": null`. Keep original song folders in
+`eval/refs_src/` (gitignored) or anywhere outside `eval/refs/`.
+
 ## Fixing a Reference chart
 
 1. **Choose the audio to match the chart**, not the other way round. USDB charts often name the
@@ -34,5 +47,7 @@ eval/refs/<id>/
 ```
 
 `sync` is required: `eval/run.py` refuses a Reference without a complete `sync` block.
-`retimed` is a list of re-timed sections (empty if none). `split` and `audio` are optional.
+`retimed` is a list of re-timed sections (empty if none). `usdb_id` is `null` only
+with `"method": "own"`. An optional `"notes"` string records why a Reference is special
+(e.g. a hard case). `split` and `audio` are optional.
 Songs without `"split"` are assigned 70/30 dev/test by a hash of the id. Score `test` only at phase gates.

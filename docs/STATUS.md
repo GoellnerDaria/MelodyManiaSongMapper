@@ -26,6 +26,13 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   **Installed 2026-12-11** (`setup/ultrasinger.sh`): v0.0.13, Python 3.12, CUDA OK, imports OK.
   Smoke run on `short.wav` passed (all models on CUDA, chart is #VERSION:1.0.0, parses with 0
   validation problems); checkpoint hashes in `setup/PINS.md`. No baseline charts yet (no References).
+- References so far (3 of 12, all English, all dev by id hash; import with `eval/import_ref.py`):
+  `joji-slow-dancing-in-the-dark` (USDB 25652), `olivia-rodrigo-robert-smith-whats-wrong-with-me`
+  (USDB 32547; two singers on a solo chart, kept on purpose as a hard case, `notes` in meta.json), `conan-gray-yours`
+  (own chart, no GAP header; stray `: 0` line removed before import, also
+  in the `eval/refs_src/` copy; chart.txt keeps `#ARTIST:Conan Grey`, meta.json has the fix). EPIC – Suffering dropped
+  (duet). Sync blocks record the charts as delivered (`gap_delta_ms: 0`); play each through once in
+  Melody Mania to confirm. Originals are in `eval/refs_src/` (gitignored).
 - Melody Mania built-in AI baseline: **dev split only**, once, under `eval/baselines/melodymania/`;
   record version and settings in its README.
 - `eval/fixtures/short.wav` (20 s clip with singing): supplied by the user, gitignored; path in

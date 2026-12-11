@@ -1,0 +1,13 @@
+{
+  "artist": "Joji",
+  "title": "Slow Dancing In The Dark",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25652,
+    "audio_release": "YouTube K3Qzzggn--s",
+    "gap_delta_ms": 0,
+    "bpm_old": 344.68,
+    "bpm_new": 344.68,
+    "retimed": []
+  }
+}

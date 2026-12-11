@@ -36,3 +36,19 @@ def test_large_gap_bpm_change_and_retiming_are_reported():
     reasons = unreliable_reasons(meta, 500)
     assert len(reasons) == 3
     assert "re-timed: chorus 2" in reasons
+
+
+def test_own_chart_without_usdb_id_passes():
+    meta = {"sync": dict(GOOD["sync"], method="own", usdb_id=None)}
+    assert sync_problems(meta) == []
+
+
+def test_usdb_id_key_is_still_required():
+    meta = {"sync": dict(GOOD["sync"])}
+    del meta["sync"]["usdb_id"]
+    assert sync_problems(meta) == ["sync.usdb_id missing"]
+
+
+def test_null_usdb_id_is_only_allowed_for_own_charts():
+    meta = {"sync": dict(GOOD["sync"], method="usdb_syncer", usdb_id=None)}
+    assert sync_problems(meta) == ["sync.usdb_id is null but method is not 'own'"]

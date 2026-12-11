@@ -1,0 +1,13 @@
+{
+  "artist": "Conan Gray",
+  "title": "Yours",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Conan Gray - Yours (Official Video) [74NhLkjIeMs] (video-converter.com).mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 300.0,
+    "bpm_new": 300.0,
+    "retimed": []
+  }
+}

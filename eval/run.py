@@ -49,7 +49,8 @@ def split_of(ref_id: str, meta: dict) -> str:
     return "dev" if h < 0.7 else "test"
 
 
-SYNC_KEYS = {"method": str, "usdb_id": int, "audio_release": str,
+# usdb_id is null for a Chart that is not from USDB (e.g. method "own").
+SYNC_KEYS = {"method": str, "usdb_id": (int, type(None)), "audio_release": str,
              "gap_delta_ms": (int, float), "bpm_old": (int, float), "bpm_new": (int, float),
              "retimed": list}
 
@@ -62,10 +63,12 @@ def sync_problems(meta: dict) -> list[str]:
     out = []
     for k, typ in SYNC_KEYS.items():
         v = sync.get(k)
-        if v is None:
+        if k not in sync or (v is None and not isinstance(None, typ)):
             out.append(f"sync.{k} missing")
         elif not isinstance(v, typ) or isinstance(v, bool):
             out.append(f"sync.{k} has wrong type {type(v).__name__}")
+    if "usdb_id" in sync and sync["usdb_id"] is None and sync.get("method") != "own":
+        out.append("sync.usdb_id is null but method is not 'own'")
     return out
 
 

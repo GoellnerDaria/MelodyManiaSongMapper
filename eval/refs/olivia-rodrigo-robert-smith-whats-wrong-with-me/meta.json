@@ -1,0 +1,14 @@
+{
+  "artist": "Olivia Rodrigo & Robert Smith",
+  "title": "What’s Wrong with Me",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 32547,
+    "audio_release": "YouTube oOEGRpfitAg",
+    "gap_delta_ms": 0,
+    "bpm_old": 252.0,
+    "bpm_new": 252.0,
+    "retimed": []
+  },
+  "notes": "hard case: two singers (Olivia Rodrigo, Robert Smith) on a solo chart"
+}
