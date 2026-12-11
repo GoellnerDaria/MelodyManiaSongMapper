@@ -23,6 +23,9 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   `eval/baselines/ultrasinger/README.md`. Not an `envs.toml` entry. Charts go in
   `eval/baselines/ultrasinger/<ref id>.txt`, then
   `uv run python eval/run.py --split dev --system ultrasinger` (and `--split test` once).
+  **Installed 2026-12-11** (`setup/ultrasinger.sh`): v0.0.13, Python 3.12, CUDA OK, imports OK.
+  Smoke run on the fixture still pending (no `short.wav` yet); no baseline charts yet (no References).
+  After the first run, add the downloaded checkpoint hashes to `setup/PINS.md`.
 - Melody Mania built-in AI baseline: **dev split only**, once, under `eval/baselines/melodymania/`;
   record version and settings in its README.
 - `eval/fixtures/short.wav` (20 s clip with singing): supplied by the user, gitignored; path in
