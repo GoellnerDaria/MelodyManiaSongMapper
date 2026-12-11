@@ -31,11 +31,15 @@ Per Reference, with the audio named in its `meta.json` (or `eval/refs/<id>/audio
 
 ```sh
 eval/baselines/ultrasinger/run.sh <audio> /tmp/us/<ref id>
-find "/tmp/us/<ref id>" -name '*.txt' -exec cp {} eval/baselines/ultrasinger/<ref id>.txt \;
+find "/tmp/us/<ref id>" -name '*.txt' ! -name '*\[Karaoke\].txt' -exec cp {} eval/baselines/ultrasinger/<ref id>.txt \;
 ```
 
 UltraSinger names its output folder and `#ARTIST`/`#TITLE` from the audio's tags; untagged audio
-becomes `Unknown Artist - <file name>`. That does not affect scoring.
+becomes `Unknown Artist - <file name>`. That does not affect scoring. UltraSinger also writes a
+`[Karaoke].txt` next to the chart; the `find` above skips it.
+
+MuseScore is not installed,
+so the sheet-music step is skipped (harmless).
 
 `run.sh` holds the exact command line (`UltraSinger.py -i <audio> -o <out>` plus the flags above)
 and refuses to run without CUDA.
