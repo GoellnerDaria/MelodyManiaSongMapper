@@ -1,0 +1,23 @@
+[project]
+name = "voice-mapper"
+version = "0.0.1"
+description = "Song audio -> UltraStar chart for Melody Mania"
+requires-python = ">=3.11,<3.13"
+# The orchestrator (vm.py, vm/) is stdlib-only. These deps serve the eval harness.
+dependencies = [
+    "numpy",
+    "scipy",
+    "mir_eval",
+    "jiwer",
+    "num2words",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

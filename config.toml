@@ -1,0 +1,54 @@
+# Stage parameters and charting thresholds. eval/tune.py grid-searches over these.
+# CLI flags of the same name override values here.
+
+[s00]
+sample_rate = 44100
+
+[s01]
+vocal_models = ["hyperace_v2_voc", "becruily_deux"]   # phase 2 MVP: first one only
+overlap = 2
+instrumental = "mix_minus_vocals"                     # or "deux_stem" (A/B on dev)
+dereverb = true
+lead_energy_warn = 0.5                                 # lead RMS share of vocals below this -> warn
+
+[s02]
+lrclib_duration_tolerance_s = 2
+wer_warn = 0.35
+
+[s03]
+aligner = "qwen"                  # or "mfa" fallback
+window_s = 240                    # Qwen aligner: <= 4 min per call
+phone_pad_ms = 80
+min_word_ms = 40
+max_word_s = 8
+
+[s05]
+hop_ms = 10
+agree_cents = 50
+octave_tol_semitones = 0.5
+
+[s04]
+models = ["singmelody", "game"]   # phase 2 MVP: singmelody only
+vote_pitch_tol_semitones = 0.5
+tie_break = "singmelody"
+
+[s06]
+beat_checkpoint = "final0"
+dbn = false
+tempo_candidates = [0.5, 1.0, 2.0]
+snap_division = 16
+drift_warn_ms = 30
+
+[s07]
+octave_jump_semitones = 12
+key_snap_semitones = 0.3
+min_note_beats = 1
+min_note_ms = 60
+line_gap_beats = 8
+max_words_per_line = 10
+golden_share = 0.07
+
+[s08]
+format = "1.0.0"                  # or "1.1.0" (adds #AUDIO, #VOCALS, #INSTRUMENTAL)
+audio_ext = "mp3"
+creator = "Voice Mapper (auto)"

@@ -1,0 +1,9 @@
+# Stage env -> python executable. ~ and $VARS are expanded; relative paths are repo-relative.
+# Created by setup/<env>.sh (phase 1). Override paths here if your Miniforge lives elsewhere.
+[envs]
+sep   = "~/miniforge3/envs/vm-sep/bin/python"     # s01  MSST separation
+asr   = "~/miniforge3/envs/vm-asr/bin/python"     # s02, s03a  Qwen3-ASR / ForcedAligner
+hfa   = "~/miniforge3/envs/vm-hfa/bin/python"     # s03b HubertFA phonemes (called from s03)
+notes = "third_party/singmelody/.venv/bin/python" # s04  SingMelody (uv project in its repo)
+game  = "~/miniforge3/envs/vm-game/bin/python"    # s04  GAME vote (called from s04), training
+misc  = "envs/misc/bin/python"                    # s00, s05-s08

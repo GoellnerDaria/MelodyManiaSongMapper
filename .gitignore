@@ -31,8 +31,6 @@ out/
 !eval/fixtures/short.wav
 eval/refs/*/audio*
 
-# Eval outputs
-eval/runs/
 
 # Editors / OS
 .idea/
