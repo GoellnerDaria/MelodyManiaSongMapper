@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+envs/
+.pytest_cache/
+*.egg-info/
+
+# Research repo clones (pinned in setup/PINS.md)
+third_party/
+
+# Per-song artifacts and outputs
+work/
+out/
+
+# Model weights never go into git ($VM_MODELS)
+*.ckpt
+*.pth
+*.pt
+*.onnx
+*.safetensors
+*.bin
+
+# Audio (reference audio stays outside git; only eval/fixtures/short.wav is allowed)
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.m4a
+*.opus
+!eval/fixtures/short.wav
+eval/refs/*/audio*
+
+# Eval outputs
+eval/runs/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
