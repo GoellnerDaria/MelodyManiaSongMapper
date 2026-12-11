@@ -86,8 +86,8 @@ voice-mapper/
 | `03_alignment.TextGrid` | s03 | word + phone tiers (+ breath tier from HubertFA) |
 | `04_notes.json` | s04 | per word: list of notes (onset, offset, midi float) from each model, plus the voted result |
 | `05_f0.npz` | s05 | time, f0 Hz, confidence for RMVPE and PESTO |
-| `06_beats.json` | s06 | beats, downbeats, fitted BPM, GAP, fit residual |
-| `07_chart.json` | s07 | final notes in beats, types, syllables, line breaks, warnings |
+| `06_beats.json` | s06 | Pulses, Downbeats, fitted Tempo, BPM, GAP, fit residual |
+| `07_chart.json` | s07 | list of Tracks → Lines → Notes (beats, types, Syllables) and Line breaks; Repair counts; warnings |
 | `<Artist> - <Title>.txt` + audio | s08 | UltraStar output |
 | `log.txt`, `*.meta.json` | all | logs and per-stage sidecars |
 
@@ -266,26 +266,34 @@ Each spec lists the steps, the outputs, and the checks that should raise a warni
 
 ### s06 – Beats and BPM
 
-1. Beat This! `final0`, `dbn=False`, on `00_mix.wav`.
-2. Least-squares fit of beat index → time; BPM = 60 / slope; residual RMS = stability.
-3. Tempo octave: for 0.5×, 1×, 2× BPM, snap all note onsets to a 1/16 grid and keep the tempo with the lowest median snap error.
+1. Beat This! `final0`, `dbn=False`, on `00_mix.wav` → Pulses and Downbeats (see `GLOSSARY.md`: a Pulse is a musical beat, a Beat is the UltraStar sixteenth-note unit).
+2. Least-squares fit of Pulse index → time; Tempo = 60 / slope; residual RMS = stability.
+3. Tempo octave: for BPM = 0.5×, 1×, 2× Tempo, snap all note onsets to a 1/16 grid and keep the tempo with the lowest median snap error.
 4. Residual RMS > 30 ms → warning "tempo drifts"; fit per section and report.
 5. GAP = time of the grid's beat 0, chosen as the last grid beat before the first note, in ms.
 
 ## Charting rules and UltraStar writer (s07–s08)
 
-All thresholds live in `config.toml` so the evaluation grid search in section 8 can tune them.
+s07 works on a list of Tracks and runs every rule (line breaks, golden share, key estimate) per Track. v1 produces exactly one Track (the Lead); the list keeps duets possible later. All thresholds live in `config.toml` so the evaluation grid search in section 8 can tune them.
 
 ### s07 – Charting, in this order
 
 1. **Syllables:** vowel phones per word from the `phones` tier = syllable count. Spell-split with `eng_syl` (English) or `pyphen` (others); if counts differ, re-split the spelling to match the phone count.
-2. **Notes → syllables:** each note goes to the syllable whose vowel span it overlaps most; extra notes on one syllable get `~`.
+2. **Notes → syllables:** each note goes to the syllable whose vowel span it overlaps most; extra notes on one syllable get `~`. Only Words of the final lyric text are charted; ad-libs outside it are not.
+   **Repairs** – a Chart never contains text without a Note. Per Syllable, stop at the first step that works:
+   1. The Syllable has ≥ 1 Note → done.
+   2. *Split:* take the Note with the largest overlap with the Syllable's span (or the nearest Note in time if none overlaps) and split it at the Syllable boundary; both pieces keep the pitch. Only if both pieces are ≥ 1 beat.
+   3. *Merge within Word:* append the Syllable's text to the adjacent Syllable of the same Word whose Note is closer in time (tie → previous).
+   4. *Create:* if the whole Word has no Note and its aligned span is ≥ 1 beat, create a Note over the span: median f0 pitch if voiced, else a Rap note (`R`).
+   5. *Merge across Words:* if the Word's span is < 1 beat, attach its text to the previous Word's last Note (first Word of a Line → the next Word).
+
+   Syllable boundaries come from phone timings when the aligner gives them, else the Word span is split in proportion to each Syllable's vowel count. Count each Repair step per song; the counts go to `07_chart.json`, `report.json` and eval. A Repair rate above `repair_warn_rate` raises a warning.
 3. **Octave fix:** if a note's pitch differs from the median agreement f0 by \~12 semitones, take the f0 octave; if a note jumps > 12 semitones from both neighbours and f0 is unsure, pull it toward the neighbours.
 4. **Key-aware rounding:** estimate the key from the duration-weighted pitch histogram; round pitches within 0.3 semitone of a boundary toward the scale.
 5. **Grid:** beat length = 15 / BPM seconds; `beat = round((t_ms − GAP) / (15000 / BPM))`; pitch = MIDI − 60.
 6. **Clean:** min length 1 beat; no overlaps (trim the earlier note); merge same-pitch notes inside one syllable; drop notes < 60 ms unless they carry a whole word.
 7. **Line breaks:** LRCLIB lines first; else breaths (s03); else pauses > `line_gap_beats`; cap line length at `max_words_per_line`. Put the `-` beat in the gap middle.
-8. **Note types:** `*` golden for the top `golden_share` (default 7 %) of notes by length × pitch stability; `F`/`R` where both f0 trackers are unvoiced but words exist.
+8. **Note types:** `*` golden for the top `golden_share` (default 7 %) of notes by length × pitch stability; `R` (Rap note) where both f0 trackers are unvoiced but words exist. Voice Mapper never writes `F` or `G` in v1 (the parser still reads them).
 9. **Warnings:** collect all stage warnings plus low-confidence words into `07_chart.json`.
 
 ### s08 – Writer
@@ -294,7 +302,8 @@ All thresholds live in `config.toml` so the evaluation grid search in section 8 
 - Write UTF-8 without BOM, `\n` line endings, `E` as the last line.
 - Copy `00_mix` as `<Artist> - <Title>.mp3` (or .ogg), plus vocals/instrumental files for 1.1.0.
 - Text: last syllable of each word carries the trailing space.
-- Write `report.json` with warnings, lyrics source, WER, tempo residual and per-line confidence.
+- One Track → plain notes; more than one Track → `P1`/`P2` sections (duets; not produced in v1).
+- Write `report.json` with warnings, lyrics source, WER, tempo residual, Repair counts and per-line confidence.
 
 ```text
 #VERSION:1.0.0
@@ -321,9 +330,11 @@ Build this before any model work: every later phase is accepted or rejected by `
 
 ### Reference set
 
-- 30–50 songs you own, each with a high-quality USDB chart: mixed tempo, ballads, rap, at least 5 German and 5 non-English/German songs, 3 live recordings.
+- 30–50 songs you own, each with a high-quality USDB chart: mixed tempo, ballads, rap, at least 5 German and 5 non-English/German songs; live recordings only if a matching chart exists. Solo songs only (no duets) in v1.
+- Start with 12 References to pass the phase 0 gate; grow to 30+ before the phase 3 gate.
 - Store as `eval/refs/<id>/{audio, chart.txt, meta.json}`; audio stays outside git.
-- Fix each reference chart's GAP/BPM against the audio first (USDB charts are often synced to a different release).
+- Pick the audio release the USDB chart was synced to, so fixing is usually a GAP change only (radio edit vs. album version can cut whole sections).
+- Fix each reference chart's GAP/BPM by hand in an editor and play it through once in Melody Mania; record the changes in `meta.json` → `sync` (see `eval/refs/README.md`). No automatic sync script; a later tool may only *suggest* an offset for a human to confirm.
 - Split 70/30 into `dev` (for tuning) and `test` (scored only at phase gates).
 
 ### Metrics (`eval/metrics.py`)

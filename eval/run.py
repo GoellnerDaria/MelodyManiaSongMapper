@@ -6,7 +6,8 @@
     python eval/run.py --split dev --system x --pred-dir D  # score charts in D/<ref id>.txt or D/<ref id>/*.txt
 
 Reference layout: eval/refs/<id>/{chart.txt, meta.json, audio.* (gitignored or symlink)}.
-meta.json: {"artist", "title", "split": "dev"|"test", "audio": optional path, ...}.
+meta.json: {"artist", "title", "split": "dev"|"test", "audio": optional path, "sync": {...}} (see
+eval/refs/README.md). A Reference without a complete "sync" block is refused.
 Songs without "split" are assigned deterministically (70 % dev / 30 % test by id hash).
 
 Per-song rows go to eval/runs/<run id>/per_song.csv, the aggregate row is appended to eval/results.csv.
@@ -48,8 +49,42 @@ def split_of(ref_id: str, meta: dict) -> str:
     return "dev" if h < 0.7 else "test"
 
 
+SYNC_KEYS = {"method": str, "usdb_id": int, "audio_release": str,
+             "gap_delta_ms": (int, float), "bpm_old": (int, float), "bpm_new": (int, float),
+             "retimed": list}
+
+
+def sync_problems(meta: dict) -> list[str]:
+    """What is missing or malformed in a Reference's meta.json "sync" block (empty list = ok)."""
+    sync = meta.get("sync")
+    if not isinstance(sync, dict):
+        return ["no 'sync' block"]
+    out = []
+    for k, typ in SYNC_KEYS.items():
+        v = sync.get(k)
+        if v is None:
+            out.append(f"sync.{k} missing")
+        elif not isinstance(v, typ) or isinstance(v, bool):
+            out.append(f"sync.{k} has wrong type {type(v).__name__}")
+    return out
+
+
+def unreliable_reasons(meta: dict, gap_limit_ms: float) -> list[str]:
+    """Why a Reference is less reliable: a large GAP move, a BPM change or re-timed sections."""
+    sync = meta.get("sync") or {}
+    out = []
+    gap = sync.get("gap_delta_ms")
+    if isinstance(gap, (int, float)) and abs(gap) > gap_limit_ms:
+        out.append(f"GAP moved {gap:+.0f} ms")
+    if sync.get("bpm_old") is not None and sync.get("bpm_old") != sync.get("bpm_new"):
+        out.append(f"BPM {sync['bpm_old']} -> {sync['bpm_new']}")
+    if sync.get("retimed"):
+        out.append("re-timed: " + ", ".join(map(str, sync["retimed"])))
+    return out
+
+
 def load_refs(split: str, only: list[str] | None = None) -> list[dict]:
-    refs = []
+    refs, bad = [], []
     for d in sorted(p for p in REFS.iterdir() if p.is_dir()) if REFS.exists() else []:
         if not (d / "chart.txt").exists():
             continue
@@ -58,7 +93,13 @@ def load_refs(split: str, only: list[str] | None = None) -> list[dict]:
             continue
         if split != "all" and split_of(d.name, meta) != split:
             continue
+        if problems := sync_problems(meta):
+            bad.append(f"{d.name}: {'; '.join(problems)}")
+            continue
         refs.append({"id": d.name, "dir": d, "meta": meta})
+    if bad:
+        sys.exit("References without a complete sync block (see eval/refs/README.md):\n  "
+                 + "\n  ".join(bad))
     return refs
 
 

@@ -12,11 +12,21 @@
 
 ## Phase 0 – open items
 
-- Reference set: add songs to `eval/refs/` (see its README). Needs the user's audio + USDB charts.
-- UltraSinger baseline: install in its own env, run on the refs with format 1.0.0, put charts in
-  `eval/baselines/ultrasinger/<ref id>.txt`, then `uv run python eval/run.py --split dev --system ultrasinger`.
-- Melody Mania built-in AI baseline: same layout under `eval/baselines/melodymania/`.
-- `eval/fixtures/short.wav` (20 s clip) for the phase 1 smoke tests.
+Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
+
+- Reference set: start with **12 References** (solo songs only; ≥ 5 German, ≥ 5 other non-English as
+  far as possible; live recordings optional). That passes the phase 0 gate; grow to 30+ before the
+  phase 3 gate. Choose audio to match the USDB chart, fix GAP/BPM by hand, record changes in
+  `meta.json` → `sync` (see `eval/refs/README.md`). No automatic sync script.
+- UltraSinger baseline: latest release tag cloned to `third_party/UltraSinger`, its own uv venv,
+  default models, format 1.0.0, GPU. Commit in `setup/PINS.md`, command line in
+  `eval/baselines/ultrasinger/README.md`. Not an `envs.toml` entry. Charts go in
+  `eval/baselines/ultrasinger/<ref id>.txt`, then
+  `uv run python eval/run.py --split dev --system ultrasinger` (and `--split test` once).
+- Melody Mania built-in AI baseline: **dev split only**, once, under `eval/baselines/melodymania/`;
+  record version and settings in its README.
+- `eval/fixtures/short.wav` (20 s clip with singing): supplied by the user, gitignored; path in
+  `config.toml` → `[eval] fixture_audio`.
 
 ## Machine notes (2026-12-11)
 

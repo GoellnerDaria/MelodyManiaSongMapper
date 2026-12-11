@@ -15,9 +15,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval"))
 
 from metrics import DIRECTION, METRICS  # noqa: E402
+from run import REFS, unreliable_reasons  # noqa: E402
+from vm.config import load_config  # noqa: E402
+from vm.jsonio import read_json  # noqa: E402
 
 RUNS = ROOT / "eval" / "runs"
 
@@ -49,6 +53,12 @@ def per_song(run: Path) -> dict[str, dict]:
 
 def better(metric: str, delta: float) -> bool:
     return delta * DIRECTION.get(metric, 1) > 0
+
+
+def reliability_tag(song: str, gap_limit_ms: float) -> str:
+    meta_path = REFS / song / "meta.json"
+    reasons = unreliable_reasons(read_json(meta_path), gap_limit_ms) if meta_path.exists() else []
+    return f"  [less reliable: {'; '.join(reasons)}]" if reasons else ""
 
 
 def main(argv=None) -> int:
@@ -89,8 +99,9 @@ def main(argv=None) -> int:
                  num(pa[s].get("octave_error_rate")) + 1e-9]
 
     print(f"\nper-song regressions in {args.metric} (|delta| >= {args.threshold}): {len(regressions)}")
+    gap_limit = float(load_config().get("eval", {}).get("unreliable_gap_delta_ms", 500))
     for s, a, b, d in sorted(regressions, key=lambda x: x[3] * DIRECTION.get(args.metric, 1)):
-        print(f"  {s:30} {a:.4f} -> {b:.4f} ({d:+.4f})")
+        print(f"  {s:30} {a:.4f} -> {b:.4f} ({d:+.4f}){reliability_tag(s, gap_limit)}")
     if newly_failed:
         print(f"\nnewly failed: {len(newly_failed)}")
         for s, e in newly_failed:

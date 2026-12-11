@@ -21,14 +21,13 @@ out/
 *.safetensors
 *.bin
 
-# Audio (reference audio stays outside git; only eval/fixtures/short.wav is allowed)
+# Audio never goes into git (reference audio and eval/fixtures/*.wav are supplied locally)
 *.mp3
 *.wav
 *.flac
 *.ogg
 *.m4a
 *.opus
-!eval/fixtures/short.wav
 eval/refs/*/audio*
 
 
