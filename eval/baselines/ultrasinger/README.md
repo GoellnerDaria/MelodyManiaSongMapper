@@ -31,14 +31,16 @@ Per Reference, with the audio named in its `meta.json` (or `eval/refs/<id>/audio
 
 ```sh
 eval/baselines/ultrasinger/run.sh <audio> /tmp/us/<ref id>
-find "/tmp/us/<ref id>" -name '*.txt' ! -name '*\[Karaoke\].txt' -exec cp {} eval/baselines/ultrasinger/<ref id>.txt \;
+uv run python eval/collect_ultrasinger.py /tmp/us/<ref id> <ref id>
 ```
 
-UltraSinger names its output folder and `#ARTIST`/`#TITLE` from the audio's tags; untagged audio
-becomes `Unknown Artist - <file name>`. That does not affect scoring. UltraSinger also writes a
-`[Karaoke].txt` next to the chart; the `find` above skips it.
+`collect_ultrasinger.py` writes `eval/baselines/ultrasinger/<ref id>.txt` and **shifts every pitch
+down 12**: UltraSinger numbers pitch as MIDI − 48, the project and the References as MIDI − 60.
+Without it every note scores as an octave error (dry run: onset+pitch F1 0.005 → 0.19). It skips
+the `[Karaoke].txt` UltraSinger writes next to the chart.
 
-MuseScore is not installed,
+UltraSinger names its output folder and `#ARTIST`/`#TITLE` from the audio's tags; untagged audio
+becomes `Unknown Artist - <file name>`. That does not affect scoring. MuseScore is not installed,
 so the sheet-music step is skipped (harmless).
 
 `run.sh` holds the exact command line (`UltraSinger.py -i <audio> -o <out>` plus the flags above)

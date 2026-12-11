@@ -24,6 +24,9 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   `eval/baselines/ultrasinger/<ref id>.txt`, then
   `uv run python eval/run.py --split dev --system ultrasinger` (and `--split test` once).
   **Installed 2026-12-11** (`setup/ultrasinger.sh`): v0.0.13, Python 3.12, CUDA OK, imports OK.
+  UltraSinger charts go through `eval/collect_ultrasinger.py` (pitch −12: it writes MIDI − 48).
+  GAP/grid-phase errors are only scored when BPM matches. Dry run on the 3 References:
+  onset+pitch F1 0.19, onset F1 0.33, WER 0.19, BPM match 0/3.
   Smoke run on `short.wav` passed (all models on CUDA, chart is #VERSION:1.0.0, parses with 0
   validation problems); checkpoint hashes in `setup/PINS.md`. No baseline charts yet (no References).
 - References so far (3 of 12, all English, all dev by id hash; import with `eval/import_ref.py`):

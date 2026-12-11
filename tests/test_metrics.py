@@ -134,3 +134,12 @@ def test_empty_estimate():
 def test_aggregate_ignores_nan():
     agg = metrics.aggregate([{"wer": 0.2}, {"wer": float("nan")}, {"wer": 0.4}])
     assert agg["wer"] == pytest.approx(0.3)
+
+
+def test_gap_is_not_scored_when_bpm_does_not_match():
+    est = ref()
+    est.headers["BPM"] = "378"
+    est.headers["GAP"] = "1030"
+    g = metrics.grid_metrics(ref(), est)
+    assert g["bpm_match"] == 0.0
+    assert math.isnan(g["gap_err_ms"]) and math.isnan(g["grid_phase_err_ms"])

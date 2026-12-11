@@ -4,7 +4,7 @@
 | Lyrics      | WER vs. reference text (normalized)                                      |
 | Word timing | mean absolute word-onset error, share within 300 ms                      |
 | Notes       | onset F1 (±50 ms), onset+pitch F1, onset+pitch+offset F1, octave errors |
-| Grid        | BPM match within 1 % (allowing ×2 / ×0.5), GAP error ms                 |
+| Grid        | BPM match within 1 % (allowing ×2 / ×0.5), GAP error ms (only if BPM matches)|
 | Chart       | line-break F1 (±1 ref beat), golden-note overlap (time IoU)              |
 """
 from __future__ import annotations
@@ -146,12 +146,16 @@ def note_metrics(ref: us.Song, est: us.Song) -> dict:
 def grid_metrics(ref: us.Song, est: us.Song) -> dict:
     ratio = est.bpm / ref.bpm
     match = any(abs(ratio * f - 1) <= BPM_TOL for f in (1.0, 0.5, 2.0))
+    if not match:
+        # Two unrelated grids: comparing their GAPs measures nothing. NaN drops out of averages.
+        return {"bpm_ratio": ratio, "bpm_match": 0.0, "gap_err_ms": float("nan"),
+                "grid_phase_err_ms": float("nan")}
     gap_err = abs(est.gap_ms - ref.gap_ms)
     # Distance of the estimated GAP to the nearest reference quarter note (4 UltraStar beats):
     # a GAP one bar off is a different but valid grid choice, a phase error is not.
     q = 4 * ref.beat_ms
     d = (est.gap_ms - ref.gap_ms) % q
-    return {"bpm_ratio": ratio, "bpm_match": float(match), "gap_err_ms": gap_err,
+    return {"bpm_ratio": ratio, "bpm_match": 1.0, "gap_err_ms": gap_err,
             "grid_phase_err_ms": min(d, q - d)}
 
 
