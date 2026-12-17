@@ -150,6 +150,14 @@ def find_pred(pred_dir: Path, ref_id: str) -> Path:
     raise FileNotFoundError(f"no prediction for {ref_id} in {pred_dir}")
 
 
+def song_list(arg: str) -> list[str]:
+    """--songs value: "a,b,c" or "@path" (one ref id per line; blank lines and # comments ignored)."""
+    if arg.startswith("@"):
+        lines = Path(arg[1:]).read_text(encoding="utf-8").splitlines()
+        return [ln.split("#", 1)[0].strip() for ln in lines if ln.split("#", 1)[0].strip()]
+    return [s.strip() for s in arg.split(",") if s.strip()]
+
+
 def fmt(v) -> str:
     if isinstance(v, float):
         return "nan" if math.isnan(v) else f"{v:.4f}"
@@ -162,12 +170,12 @@ def main(argv=None) -> int:
     ap.add_argument("--system", default="vm", help="'vm' runs the pipeline; anything else scores charts")
     ap.add_argument("--pred-dir", type=Path, help="default: eval/baselines/<system>")
     ap.add_argument("--stages", default=f"{STAGE_IDS[0]}-{STAGE_IDS[-1]}", help="vm only, e.g. s03-s08")
-    ap.add_argument("--songs", help="comma-separated ref ids")
+    ap.add_argument("--songs", help="comma-separated ref ids, or @file with one id per line (# comments)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--note", default="", help="free text stored with the run")
     args = ap.parse_args(argv)
 
-    refs = load_refs(args.split, args.songs.split(",") if args.songs else None)
+    refs = load_refs(args.split, song_list(args.songs) if args.songs else None)
     if not refs:
         print(f"no reference songs for split '{args.split}' in {REFS}", file=sys.stderr)
         return 1

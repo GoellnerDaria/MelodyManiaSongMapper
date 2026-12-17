@@ -46,8 +46,11 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   (`--artist` fix, stray `: 0` line dropped), Evanescence (no `#MP3` header, so one was added;
   syncer audio download had failed), Little Talks (solo `.txt` used, `[MULTI]` duet chart skipped;
   two singers, hard case). `notes` in meta.json record these.
-- Melody Mania built-in AI baseline: **dev split only**, once, under `eval/baselines/melodymania/`;
-  record version and settings in its README.
+- Melody Mania built-in AI baseline: **optional, not part of any gate** (decided 2026-12-17; the
+  gates compare against UltraSinger only). Run once by hand on the 15 dev References in
+  `eval/baselines/melodymania/subset.txt` before the phase 3 gate; score both baselines on that
+  subset with `--songs @eval/baselines/melodymania/subset.txt`. UI automation was considered and
+  dropped: 15 runs by hand are quicker.
 - `eval/fixtures/short.wav` (20 s clip with singing): supplied by the user, gitignored; path in
   `config.toml` → `[eval] fixture_audio`.
 

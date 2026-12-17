@@ -52,3 +52,11 @@ def test_usdb_id_key_is_still_required():
 def test_null_usdb_id_is_only_allowed_for_own_charts():
     meta = {"sync": dict(GOOD["sync"], method="usdb_syncer", usdb_id=None)}
     assert sync_problems(meta) == ["sync.usdb_id is null but method is not 'own'"]
+
+
+def test_song_list_reads_commas_or_file(tmp_path):
+    from run import song_list
+    assert song_list("a, b,c") == ["a", "b", "c"]
+    f = tmp_path / "subset.txt"
+    f.write_text("# header\na   # ballad\n\nb\n", encoding="utf-8")
+    assert song_list(f"@{f}") == ["a", "b"]

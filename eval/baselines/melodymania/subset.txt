@@ -1,0 +1,17 @@
+# Melody Mania AI baseline subset: 15 dev References, chosen for variety (2026-12-17).
+# Score with --songs @eval/baselines/melodymania/subset.txt; score UltraSinger on the same list.
+adele-someone-like-you                          # piano ballad, female, sparse mix
+frank-sinatra-my-way                            # old recording, orchestra, crooner
+israel-kamakawiwo-ole-over-the-rainbow-wonderful-world  # ukulele, soft male, loose timing
+disneys-frozen-let-it-go-idina-menzel           # musical, belting, wide range
+imagine-dragons-believer                        # rock, dense mix, rhythmic
+sabaton-40-1                                    # metal, low male voice
+wiz-khalifa-ft-charlie-puth-see-you-again       # rap verses + sung chorus
+will-i-am-britney-spears-scream-and-shout       # electronic, processed vocals
+olivia-rodrigo-robert-smith-whats-wrong-with-me # hard case: two singers on a solo chart
+wagakki-band-senbonzakura                       # Japanese, fast and dense
+radwimps-sparkle                                # Japanese, long, many notes
+udo-jurgens-griechischer-wein                   # German, schlager
+philipp-poisel-wie-soll-ein-mensch-das-ertragen # German, soft male
+slimane-mon-amour-esc-2024-france               # French, big ballad
+kumiko-noma-lilium-tv                           # Latin, choral, very sparse
