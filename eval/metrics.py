@@ -4,6 +4,7 @@
 | Lyrics      | WER vs. reference text (normalized)                                      |
 | Word timing | mean absolute word-onset error, share within 300 ms                      |
 | Notes       | onset F1 (±50 ms), onset+pitch F1, onset+pitch+offset F1, octave errors |
+|             | (estimate first moved by whole octaves to the Reference, see octave_align) |
 | Grid        | BPM match within 1 % (allowing ×2 / ×0.5), GAP error ms (only if BPM matches)|
 | Chart       | line-break F1 (±1 ref beat), golden-note overlap (time IoU)              |
 """
@@ -27,6 +28,7 @@ PITCH_TOL_CENTS = 50.0
 OFFSET_RATIO = 0.2
 WORD_WITHIN_S = 0.3
 BPM_TOL = 0.01
+PITCH_OFFSET_WARN_ST = 1.5  # |pitch_offset_st| above this: key mismatch or wrong pitch, flag the song
 
 LANG_CODES = {"english": "en", "german": "de", "deutsch": "de", "french": "fr", "spanish": "es",
               "italian": "it", "portuguese": "pt", "dutch": "nl", "polish": "pl", "swedish": "sv",
@@ -123,14 +125,40 @@ def octave_error_rate(ref_iv, ref_hz, est_iv, est_hz) -> float:
     return errs / len(pairs)
 
 
+def octave_align(ref_iv, ref_hz, est_iv, est_hz) -> tuple[int, float]:
+    """(octave shift, residual offset in semitones) of the estimate against the Reference.
+
+    Game charts are often notated whole octaves off the sung pitch (UltraStar-style games ignore
+    the octave when scoring a singer), so a whole-song octave offset says nothing about the
+    transcriber. Over onset-matched note pairs: shift = median semitone difference / 12, rounded;
+    residual = median difference left after that shift. A residual well away from 0 means a key
+    mismatch or a wrong pitch track and is only reported, never aligned away.
+    """
+    from mir_eval.transcription import match_note_onsets
+    if len(ref_iv) == 0 or len(est_iv) == 0:
+        return 0, float("nan")
+    pairs = match_note_onsets(ref_iv, est_iv, onset_tolerance=ONSET_TOL_S, strict=False)
+    if not pairs:
+        return 0, float("nan")
+    diffs = np.array([12 * math.log2(est_hz[j] / ref_hz[i]) for i, j in pairs])
+    shift = int(round(float(np.median(diffs)) / 12))
+    return shift, float(np.median(diffs - 12 * shift))
+
+
 def note_metrics(ref: us.Song, est: us.Song) -> dict:
+    """Note metrics after moving the estimate by whole octaves to the Reference (octave_align);
+    octave_error_rate then counts only octave jumps within the song."""
     from mir_eval.transcription import onset_precision_recall_f1, precision_recall_f1_overlap
     r_iv, r_hz = chart_notes(ref)
     e_iv, e_hz = chart_notes(est)
     out = {"n_ref_notes": len(r_iv), "n_est_notes": len(e_iv)}
     if len(r_iv) == 0 or len(e_iv) == 0:
         return out | {"onset_f1": 0.0, "onset_pitch_f1": 0.0, "onset_pitch_offset_f1": 0.0,
-                      "octave_error_rate": float("nan")}
+                      "octave_error_rate": float("nan"), "octave_shift": 0,
+                      "pitch_offset_st": float("nan")}
+    shift, residual = octave_align(r_iv, r_hz, e_iv, e_hz)
+    out["octave_shift"], out["pitch_offset_st"] = shift, residual
+    e_hz = e_hz * 2.0 ** -shift
     out["onset_f1"] = onset_precision_recall_f1(r_iv, e_iv, onset_tolerance=ONSET_TOL_S)[2]
     out["onset_pitch_f1"] = precision_recall_f1_overlap(
         r_iv, r_hz, e_iv, e_hz, onset_tolerance=ONSET_TOL_S, pitch_tolerance=PITCH_TOL_CENTS,

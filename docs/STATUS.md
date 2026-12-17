@@ -2,7 +2,7 @@
 
 | Phase | Goal | State |
 | --- | --- | --- |
-| 0 | Repo skeleton, orchestrator, eval harness, baselines | skeleton + harness done; baselines pending |
+| 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev; test scoring + Melody Mania subset open |
 | 1 | Six envs + all checkpoints | – |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
@@ -29,6 +29,22 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   onset+pitch F1 0.19, onset F1 0.33, WER 0.19, BPM match 0/3.
   Smoke run on `short.wav` passed (all models on CUDA, chart is #VERSION:1.0.0, parses with 0
   validation problems); checkpoint hashes in `setup/PINS.md`. No baseline charts yet (no References).
+- **UltraSinger baseline (2026-12-17):** charts for 119 of 120 References in
+  `eval/baselines/ultrasinger/` (`run_split.sh`, ~20 s per song on the 4080). Kumiko Noma – Lilium
+  fails: WhisperX has no Latin align model. Dev score, run `20261217-170558_ultrasinger_dev`, 83/84:
+
+  | WER | words ≤ 300 ms | onset F1 | onset+pitch F1 | +offset F1 | octave err | BPM match | line-break F1 |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 0.366 | 0.636 | 0.376 | **0.210** | 0.057 | 0.052 | 0.024 | 0.041 |
+
+  Pitch metrics are **octave-aligned** (decided 2026-12-17): per song the estimate is moved by whole
+  octaves to the Reference before scoring, because ~30 of 83 dev References are notated 1–5 octaves
+  off the sung pitch (the game ignores octave). Without it onset+pitch F1 was 0.146 (run
+  `20261217-163223`). Residual non-octave offsets are flagged, not aligned: Conan Gray – Never
+  Ending Song +5, I See Fire −4, Over the Rainbow −2, Little Talks −2, this is me trying +2;
+  check them if Voice Mapper shows the same offset. `word_onset_mae_ms` (3008) is dominated by a
+  few songs with garbled transcriptions (Baka Mitai WER 1.98); read it together with
+  `word_within_300ms`. Test split not scored yet (once, at the gate).
 - References: **120 in `eval/refs/`**, imported 2026-12-17 from `eval/refs_src/` (122 folders;
   EPIC – Suffering refused as a duet; `chappell-roan-pink-pony-club` dropped because its chart fails
   `validate`: a second `F` layer jumps back from beat 1675 to 1634). Split: 84 dev / 36 test;

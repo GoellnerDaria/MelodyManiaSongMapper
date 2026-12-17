@@ -54,14 +54,37 @@ def test_wer_counts_substitution():
     assert m["wer"] == pytest.approx(1 / 5)
 
 
-def test_octave_error_detected_and_pitch_f1_drops():
+def test_whole_song_octave_shift_is_aligned_away():
+    # Charts are often notated whole octaves off the sung pitch (the game ignores octave), so the
+    # estimate is moved by whole octaves to the Reference before pitch scoring.
+    for octaves in (1, -2):
+        est = ref()
+        for n in est.notes():
+            n.pitch += 12 * octaves
+        m = metrics.note_metrics(ref(), est)
+        assert m["octave_shift"] == octaves
+        assert m["onset_pitch_f1"] == pytest.approx(1.0)
+        assert m["octave_error_rate"] == 0
+        assert m["pitch_offset_st"] == 0
+
+
+def test_octave_jump_within_song_is_still_an_error():
+    est = ref()
+    est.notes()[0].pitch += 12  # one of five pitched notes jumps an octave
+    m = metrics.note_metrics(ref(), est)
+    assert m["octave_shift"] == 0
+    assert m["onset_pitch_f1"] == pytest.approx(0.8)
+    assert m["octave_error_rate"] == pytest.approx(1 / 5)
+
+
+def test_non_octave_offset_is_reported_not_aligned():
     est = ref()
     for n in est.notes():
-        n.pitch += 12
+        n.pitch += 17  # one octave + 5 semitones
     m = metrics.note_metrics(ref(), est)
-    assert m["onset_f1"] == pytest.approx(1.0)
+    assert m["octave_shift"] == 1
+    assert m["pitch_offset_st"] == pytest.approx(5.0)
     assert m["onset_pitch_f1"] == 0.0
-    assert m["octave_error_rate"] == pytest.approx(1.0)
 
 
 def test_semitone_error_is_not_octave_error():

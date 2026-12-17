@@ -205,7 +205,8 @@ def main(argv=None) -> int:
         status = row["error"] or f"onset+pitch F1 {fmt(row.get('onset_pitch_f1', float('nan')))}"
         print(f"{ref['id']:30} {status}")
 
-    cols = ["song", "error", "chart_errors"] + metrics.METRICS + ["n_ref_notes", "n_est_notes", "bpm_ratio"]
+    cols = ["song", "error", "chart_errors"] + metrics.METRICS + ["n_ref_notes", "n_est_notes", "bpm_ratio",
+                                                                  "octave_shift", "pitch_offset_st"]
     with open(run_dir / "per_song.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
@@ -231,6 +232,12 @@ def main(argv=None) -> int:
     print(f"\nrun {run_id}: {len(ok)}/{len(rows)} scored")
     for m in metrics.METRICS:
         print(f"  {m:24} {fmt(agg[m])}")
+    off = [r for r in ok if abs(r.get("pitch_offset_st", 0) or 0) > metrics.PITCH_OFFSET_WARN_ST]
+    if off:
+        print(f"\npitch offset beyond whole octaves (> {metrics.PITCH_OFFSET_WARN_ST} semitones): key mismatch"
+              " between Reference and audio, or a wrong pitch track. Check the song if every system shows it.")
+        for r in off:
+            print(f"  {r['song']:40} {r['pitch_offset_st']:+.1f} st (octave shift {r['octave_shift']:+d})")
     return 0
 
 
