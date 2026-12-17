@@ -2,7 +2,7 @@
 
 | Phase | Goal | State |
 | --- | --- | --- |
-| 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev; test scoring + Melody Mania subset open |
+| 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
 | 1 | Six envs + all checkpoints | – |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
@@ -44,7 +44,11 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   Ending Song +5, I See Fire −4, Over the Rainbow −2, Little Talks −2, this is me trying +2;
   check them if Voice Mapper shows the same offset. `word_onset_mae_ms` (3008) is dominated by a
   few songs with garbled transcriptions (Baka Mitai WER 1.98); read it together with
-  `word_within_300ms`. Test split not scored yet (once, at the gate).
+  `word_within_300ms`.
+  **Test split, scored once at the phase 0 gate** (run `20261217-171012_ultrasinger_test`, 36/36):
+  WER 0.328, words ≤ 300 ms 0.619, onset F1 0.397, **onset+pitch F1 0.227**, +offset F1 0.072,
+  octave err 0.046, BPM match 0.028, line-break F1 0.044. Close to dev, so the split is
+  representative. Flagged offset: Billy Talent – Rusted From The Rain +2 st.
 - References: **120 in `eval/refs/`**, imported 2026-12-17 from `eval/refs_src/` (122 folders;
   EPIC – Suffering refused as a duet; `chappell-roan-pink-pony-club` dropped because its chart fails
   `validate`: a second `F` layer jumps back from beat 1675 to 1634). Split: 84 dev / 36 test;
