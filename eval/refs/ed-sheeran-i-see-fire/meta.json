@@ -1,0 +1,23 @@
+{
+  "artist": "Ed Sheeran",
+  "title": "I See Fire",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Ed Sheeran - I See Fire.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 205.2,
+    "bpm_new": 205.2,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9040,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-04 19:42",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

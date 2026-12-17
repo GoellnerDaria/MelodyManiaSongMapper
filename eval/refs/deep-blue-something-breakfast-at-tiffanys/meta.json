@@ -1,0 +1,23 @@
+{
+  "artist": "Deep Blue Something",
+  "title": "Breakfast At Tiffany’s",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 666,
+    "audio_release": "YouTube 1ClCpfeIELw",
+    "gap_delta_ms": 0,
+    "bpm_old": 220.8,
+    "bpm_new": 220.8,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9168,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-09 21:46",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

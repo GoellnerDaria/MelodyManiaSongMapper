@@ -1,0 +1,23 @@
+{
+  "artist": "Billy Talent",
+  "title": "Fallen Leaves",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 195,
+    "audio_release": "YouTube 9BXNKyoW_Ow",
+    "gap_delta_ms": 0,
+    "bpm_old": 250.0,
+    "bpm_new": 250.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9315,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-30 23:44",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

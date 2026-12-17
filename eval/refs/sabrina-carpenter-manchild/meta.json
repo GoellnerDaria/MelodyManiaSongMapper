@@ -1,0 +1,23 @@
+{
+  "artist": "Sabrina Carpenter",
+  "title": "Manchild",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 31022,
+    "audio_release": "YouTube aSugSGCC12I",
+    "gap_delta_ms": 0,
+    "bpm_old": 246.0,
+    "bpm_new": 246.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9118,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-11-17 21:10",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Gracie Abrams",
+  "title": "That’s So True",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 29715,
+    "audio_release": "YouTube BDHM8cyJQa8",
+    "gap_delta_ms": 0,
+    "bpm_old": 434.0,
+    "bpm_new": 434.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9141,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-21 22:19",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 7,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

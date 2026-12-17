@@ -2,7 +2,12 @@
 
 30–50 songs you own, each with a high-quality USDB chart: mixed tempo, ballads, rap, ≥ 5 German,
 ≥ 5 other non-English songs; live recordings only if a matching chart exists. **Solo songs only**
-(no duet charts) in v1. Start with 12 to pass the phase 0 gate, grow to 30+ before the phase 3 gate.
+(no duet charts) in v1. **Admission rule:** a song becomes a Reference only after it has been
+sung in Melody Mania with the exact audio file stored here and scored at least 8800 points; that
+play-through is the sync check. Record it from the score report Melody Mania's `Database.json` was
+exported to: `uv run python eval/import_scores.py <scores.log>` writes `meta.json` → `admission`
+(best score, player, difficulty, date, `played_as`) and exits 1 if any Reference has no
+qualifying score. Start with 12 to pass the phase 0 gate, grow to 30+ before the phase 3 gate.
 See "Evaluation harness" in docs/voice-mapper-guide.md and the terms in GLOSSARY.md.
 
 ```text
@@ -48,6 +53,7 @@ Your own charts get `"method": "own", "usdb_id": null`. Keep original song folde
 
 `sync` is required: `eval/run.py` refuses a Reference without a complete `sync` block.
 `retimed` is a list of re-timed sections (empty if none). `usdb_id` is `null` only
-with `"method": "own"`. An optional `"notes"` string records why a Reference is special
+with `"method": "own"`. `admission` (written by `eval/import_scores.py`) records the play
+score that admitted the Reference. An optional `"notes"` string records why a Reference is special
 (e.g. a hard case). `split` and `audio` are optional.
 Songs without `"split"` are assigned 70/30 dev/test by a hash of the id. Score `test` only at phase gates.

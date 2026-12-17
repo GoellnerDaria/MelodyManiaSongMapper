@@ -1,0 +1,23 @@
+{
+  "artist": "JJ",
+  "title": "Wasted Love (ESC 2025 Austria)",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 30818,
+    "audio_release": "YouTube -ieSTNpxvio",
+    "gap_delta_ms": 0,
+    "bpm_old": 324.0,
+    "bpm_new": 324.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9276,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-05 00:09",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

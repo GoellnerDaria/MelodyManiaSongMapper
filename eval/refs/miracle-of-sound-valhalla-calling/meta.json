@@ -1,0 +1,23 @@
+{
+  "artist": "Miracle Of Sound",
+  "title": "Valhalla Calling",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "valhalla calling.mp4",
+    "gap_delta_ms": 0,
+    "bpm_old": 307.9,
+    "bpm_new": 307.9,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9406,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-01 00:20",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 4,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

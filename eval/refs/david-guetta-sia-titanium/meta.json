@@ -1,0 +1,23 @@
+{
+  "artist": "David Guetta & Sia",
+  "title": "Titanium",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "David Guetta & Sia - Titanium.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 252.0,
+    "bpm_new": 252.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9321,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-01 00:43",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 5,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Ed Sheeran feat. Taylor Swift",
+  "title": "The Joker And The Queen",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25436,
+    "audio_release": "YouTube 2qzcHLyv3N0",
+    "gap_delta_ms": 0,
+    "bpm_old": 361.45,
+    "bpm_new": 361.45,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8986,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-21 22:24",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

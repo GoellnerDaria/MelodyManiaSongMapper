@@ -9,5 +9,15 @@
     "bpm_old": 344.68,
     "bpm_new": 344.68,
     "retimed": []
+  },
+  "admission": {
+    "best_score": 9618,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-10-04 21:23",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 5,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
   }
 }

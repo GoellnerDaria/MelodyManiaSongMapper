@@ -1,0 +1,23 @@
+{
+  "artist": "Adele",
+  "title": "Someone Like You",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25176,
+    "audio_release": "YouTube hLQl3WQQoQ0",
+    "gap_delta_ms": 0,
+    "bpm_old": 269.1,
+    "bpm_new": 269.1,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9537,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-12-15 20:57",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

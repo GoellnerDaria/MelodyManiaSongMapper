@@ -1,0 +1,23 @@
+{
+  "artist": "sombr",
+  "title": "back to friends",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 31006,
+    "audio_release": "YouTube c8zq4kAn_O0",
+    "gap_delta_ms": 0,
+    "bpm_old": 372.0,
+    "bpm_new": 372.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9697,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-04 01:03",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 8,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

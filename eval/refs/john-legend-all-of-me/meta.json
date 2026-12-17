@@ -1,0 +1,23 @@
+{
+  "artist": "John Legend",
+  "title": "All of Me",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "John Legend - All of Me.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 378.03,
+    "bpm_new": 378.03,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9640,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-11-18 01:16",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

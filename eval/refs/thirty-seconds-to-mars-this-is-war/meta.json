@@ -1,0 +1,23 @@
+{
+  "artist": "Thirty Seconds to Mars",
+  "title": "This Is War",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 29775,
+    "audio_release": "YouTube Zcps2fJKuAI",
+    "gap_delta_ms": 0,
+    "bpm_old": 397.55,
+    "bpm_new": 397.55,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8862,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-05 00:37",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

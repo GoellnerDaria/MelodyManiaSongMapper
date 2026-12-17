@@ -1,0 +1,23 @@
+{
+  "artist": "Ichiko",
+  "title": "First Kiss (TV)",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Ichiko - First Kiss (TV).mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 311.66,
+    "bpm_new": 311.66,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8864,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-05-19 23:09",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

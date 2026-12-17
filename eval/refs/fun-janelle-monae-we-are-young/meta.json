@@ -1,0 +1,23 @@
+{
+  "artist": "Fun & Janelle Monáe",
+  "title": "We Are Young",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Fun & Janelle Monáe - We Are Young.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 184.0,
+    "bpm_new": 184.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9111,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-08-26 22:31",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

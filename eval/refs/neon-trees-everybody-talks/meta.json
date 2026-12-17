@@ -1,0 +1,23 @@
+{
+  "artist": "Neon Trees",
+  "title": "Everybody talks",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Neon Trees - Everybody talks.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 309.7,
+    "bpm_new": 309.7,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8918,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-05-26 23:41",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

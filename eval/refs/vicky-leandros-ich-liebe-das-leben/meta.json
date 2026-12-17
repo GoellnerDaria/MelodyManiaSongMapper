@@ -1,0 +1,24 @@
+{
+  "artist": "Vicky Leandros",
+  "title": "Ich liebe das Leben",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 11929,
+    "audio_release": "YouTube KN6FN-a2pRg",
+    "gap_delta_ms": 0,
+    "bpm_old": 304.87,
+    "bpm_new": 304.87,
+    "retimed": []
+  },
+  "split": "test",
+  "admission": {
+    "best_score": 9457,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-12-09 20:43",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

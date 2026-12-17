@@ -1,0 +1,23 @@
+{
+  "artist": "Taylor Swift",
+  "title": "champagne problems",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25318,
+    "audio_release": "YouTube wMpqCRF7TKg",
+    "gap_delta_ms": 0,
+    "bpm_old": 342.0,
+    "bpm_new": 342.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9265,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-11-09 18:42",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

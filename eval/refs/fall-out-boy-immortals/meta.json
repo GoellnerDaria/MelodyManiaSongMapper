@@ -1,0 +1,23 @@
+{
+  "artist": "Fall Out Boy",
+  "title": "Immortals",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Fall Out Boy - Immortals.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 216.0,
+    "bpm_new": 216.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8858,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-11-02 21:16",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Giant Rooks",
+  "title": "Watershed",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25897,
+    "audio_release": "YouTube -P4svuWTO5Y",
+    "gap_delta_ms": 0,
+    "bpm_old": 240.04,
+    "bpm_new": 240.04,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9158,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-11-05 22:30",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

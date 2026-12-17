@@ -1,0 +1,23 @@
+{
+  "artist": "Snow Patrol",
+  "title": "Chasing Cars",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 4654,
+    "audio_release": "YouTube GemKqzILV4w",
+    "gap_delta_ms": 0,
+    "bpm_old": 208.0,
+    "bpm_new": 208.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9423,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-11-18 00:14",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

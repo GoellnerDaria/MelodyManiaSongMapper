@@ -1,0 +1,23 @@
+{
+  "artist": "Shawn Mendes",
+  "title": "There’s Nothing Holdin’ Me Back",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 22031,
+    "audio_release": "YouTube dT2owtxkU8k",
+    "gap_delta_ms": 0,
+    "bpm_old": 244.0,
+    "bpm_new": 244.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8988,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-01 01:37",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

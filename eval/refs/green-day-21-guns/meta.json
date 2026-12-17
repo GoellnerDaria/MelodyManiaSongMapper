@@ -1,0 +1,23 @@
+{
+  "artist": "Green Day",
+  "title": "21 guns",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Green Day - 21 guns.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 320.58,
+    "bpm_new": 320.58,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9349,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-04 20:11",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

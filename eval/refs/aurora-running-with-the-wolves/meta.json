@@ -1,0 +1,23 @@
+{
+  "artist": "AURORA",
+  "title": "Running With The Wolves",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 18686,
+    "audio_release": "YouTube Xlm2iMsYM2Q",
+    "gap_delta_ms": 0,
+    "bpm_old": 327.78,
+    "bpm_new": 327.78,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9175,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-06-09 21:30",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

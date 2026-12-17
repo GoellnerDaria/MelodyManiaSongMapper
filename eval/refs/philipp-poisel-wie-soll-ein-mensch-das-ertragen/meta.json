@@ -1,0 +1,23 @@
+{
+  "artist": "Philipp Poisel",
+  "title": "Wie soll ein Mensch das ertragen",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 14749,
+    "audio_release": "YouTube MnNZNfixTOw",
+    "gap_delta_ms": 0,
+    "bpm_old": 306.82,
+    "bpm_new": 306.82,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8994,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-04 21:35",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Owl City",
+  "title": "Fireflies",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 8168,
+    "audio_release": "YouTube psuRGfAaju4",
+    "gap_delta_ms": 0,
+    "bpm_old": 360.0,
+    "bpm_new": 360.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9141,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-01 02:31",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

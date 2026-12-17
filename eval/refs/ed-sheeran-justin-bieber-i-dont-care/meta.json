@@ -1,0 +1,23 @@
+{
+  "artist": "Ed Sheeran & Justin Bieber",
+  "title": "I Don’t Care",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 22664,
+    "audio_release": "YouTube y83x7MgzWOA",
+    "gap_delta_ms": 0,
+    "bpm_old": 408.1,
+    "bpm_new": 408.1,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8841,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-06-30 23:16",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Portugal. The Man",
+  "title": "Feel It Still",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 21141,
+    "audio_release": "YouTube pBkHHoOIIn8",
+    "gap_delta_ms": 0,
+    "bpm_old": 316.52,
+    "bpm_new": 316.52,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9309,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-11-09 18:54",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

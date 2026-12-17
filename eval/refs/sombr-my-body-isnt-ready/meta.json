@@ -1,0 +1,23 @@
+{
+  "artist": "sombr",
+  "title": "My Body Isn’t Ready",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 32654,
+    "audio_release": "YouTube ofywN3NgGqY",
+    "gap_delta_ms": 0,
+    "bpm_old": 356.41,
+    "bpm_new": 356.41,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9062,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-12-13 18:40",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

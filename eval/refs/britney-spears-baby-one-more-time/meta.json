@@ -1,0 +1,23 @@
+{
+  "artist": "Britney Spears",
+  "title": "Baby One More Time",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Britney Spears - Baby One More Time.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 240.0,
+    "bpm_new": 240.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9202,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-12-15 21:58",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

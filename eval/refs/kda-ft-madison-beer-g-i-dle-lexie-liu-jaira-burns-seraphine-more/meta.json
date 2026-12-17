@@ -1,0 +1,23 @@
+{
+  "artist": "KDA ft. Madison Beer, (G)I-DLE, Lexie Liu, Jaira Burns, Seraphine",
+  "title": "MORE",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "KDA ft. Madison Beer, (G)I-DLE, Lexie Liu, Jaira Burns, Seraphine - MORE.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 284.0,
+    "bpm_new": 284.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9236,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-09 23:37",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

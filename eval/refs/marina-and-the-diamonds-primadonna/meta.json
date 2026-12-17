@@ -1,0 +1,23 @@
+{
+  "artist": "Marina and the Diamonds",
+  "title": "Primadonna",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 14212,
+    "audio_release": "YouTube Gj5L9SYhoSE",
+    "gap_delta_ms": 0,
+    "bpm_old": 256.0,
+    "bpm_new": 256.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9051,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-05-26 21:17",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

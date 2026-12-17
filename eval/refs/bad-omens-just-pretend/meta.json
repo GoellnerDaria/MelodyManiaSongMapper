@@ -1,0 +1,23 @@
+{
+  "artist": "Bad Omens",
+  "title": "Just Pretend",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 28499,
+    "audio_release": "YouTube GLRFl26Q92s",
+    "gap_delta_ms": 0,
+    "bpm_old": 422.91,
+    "bpm_new": 422.91,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9114,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-30 22:51",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

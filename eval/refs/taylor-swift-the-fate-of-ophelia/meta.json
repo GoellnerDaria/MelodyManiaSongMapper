@@ -1,0 +1,23 @@
+{
+  "artist": "Taylor Swift",
+  "title": "The Fate of Ophelia",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 31184,
+    "audio_release": "YouTube ko70cExuzZM",
+    "gap_delta_ms": 0,
+    "bpm_old": 248.0,
+    "bpm_new": 248.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9079,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-09 00:22",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

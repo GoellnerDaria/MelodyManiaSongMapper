@@ -1,0 +1,23 @@
+{
+  "artist": "Imagine Dragons",
+  "title": "Warriors",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Imagine Dragons - Warriors.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 304.0,
+    "bpm_new": 304.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9043,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-04 18:42",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Olivia Rodrigo",
+  "title": "good 4 u",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 24721,
+    "audio_release": "YouTube gNi_6U5Pm_o",
+    "gap_delta_ms": 0,
+    "bpm_old": 332.72,
+    "bpm_new": 332.72,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8832,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-12-15 20:41",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Ed Sheeran",
+  "title": "Perfect",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 21179,
+    "audio_release": "YouTube 2Vv-BfVoq4g",
+    "gap_delta_ms": 0,
+    "bpm_old": 232.2,
+    "bpm_new": 232.2,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9582,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-09 22:32",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 8,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

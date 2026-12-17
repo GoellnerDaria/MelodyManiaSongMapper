@@ -1,0 +1,23 @@
+{
+  "artist": "Disney’s Frozen",
+  "title": "Let It Go (Idina Menzel)",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Disney’s Frozen - Let It Go.mp4",
+    "gap_delta_ms": 0,
+    "bpm_old": 275.77,
+    "bpm_new": 275.77,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8882,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-05 01:21",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "The Greatest Showman",
+  "title": "From Now On",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 28348,
+    "audio_release": "YouTube vb6cGmMTAdM",
+    "gap_delta_ms": 0,
+    "bpm_old": 215.81,
+    "bpm_new": 215.81,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8836,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-09 22:03",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

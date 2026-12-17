@@ -1,0 +1,23 @@
+{
+  "artist": "Bridgit Mendler",
+  "title": "Hurricane",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 15665,
+    "audio_release": "YouTube t-njAuS7eTQ",
+    "gap_delta_ms": 0,
+    "bpm_old": 380.0,
+    "bpm_new": 380.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8921,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-30 12:46",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

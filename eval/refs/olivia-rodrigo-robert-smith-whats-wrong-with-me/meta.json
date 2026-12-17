@@ -10,5 +10,15 @@
     "bpm_new": 252.0,
     "retimed": []
   },
-  "notes": "hard case: two singers (Olivia Rodrigo, Robert Smith) on a solo chart"
+  "notes": "hard case: two singers (Olivia Rodrigo, Robert Smith) on a solo chart",
+  "admission": {
+    "best_score": 9559,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-10-20 21:30",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 5,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
 }

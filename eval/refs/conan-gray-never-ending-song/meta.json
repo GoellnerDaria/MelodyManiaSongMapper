@@ -1,0 +1,23 @@
+{
+  "artist": "Conan Gray",
+  "title": "Never Ending Song",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 27278,
+    "audio_release": "YouTube a0q6JMuLBYQ",
+    "gap_delta_ms": 0,
+    "bpm_old": 284.0,
+    "bpm_new": 284.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8871,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-27 19:37",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

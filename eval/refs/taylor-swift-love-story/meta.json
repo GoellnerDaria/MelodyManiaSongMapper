@@ -1,0 +1,23 @@
+{
+  "artist": "Taylor Swift",
+  "title": "Love Story",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 10210,
+    "audio_release": "YouTube 8xg3vE8Ie_E",
+    "gap_delta_ms": 0,
+    "bpm_old": 356.78,
+    "bpm_new": 356.78,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9001,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-30 22:56",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

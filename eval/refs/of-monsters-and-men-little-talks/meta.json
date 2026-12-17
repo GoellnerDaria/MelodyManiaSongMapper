@@ -1,0 +1,24 @@
+{
+  "artist": "Of Monsters and Men",
+  "title": "Little Talks",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Of Monsters and Men - Little Talks.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 311.16,
+    "bpm_new": 311.16,
+    "retimed": []
+  },
+  "notes": "hard case: two singers (female/male) on a solo chart; [MULTI] duet chart in source folder not used",
+  "admission": {
+    "best_score": 9613,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-05-26 22:15",
+    "played_as": "duet",
+    "scores_at_or_above_threshold": 6,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

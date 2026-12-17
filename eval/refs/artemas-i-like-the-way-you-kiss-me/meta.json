@@ -1,0 +1,23 @@
+{
+  "artist": "Artemas",
+  "title": "I Like The Way You Kiss Me",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 28901,
+    "audio_release": "YouTube evJ6gX1lp2o",
+    "gap_delta_ms": 0,
+    "bpm_old": 389.0,
+    "bpm_new": 389.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8957,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-30 21:12",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

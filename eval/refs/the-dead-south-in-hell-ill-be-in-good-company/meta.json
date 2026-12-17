@@ -1,0 +1,23 @@
+{
+  "artist": "The Dead South",
+  "title": "In Hell I’ll Be In Good Company",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 21330,
+    "audio_release": "YouTube B9FzVhw8_bY",
+    "gap_delta_ms": 0,
+    "bpm_old": 320.78,
+    "bpm_new": 320.78,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9204,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-05-20 00:36",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

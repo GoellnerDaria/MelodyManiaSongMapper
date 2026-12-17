@@ -1,0 +1,23 @@
+{
+  "artist": "Marina and the Diamonds",
+  "title": "How To Be A Heartbreaker",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 16125,
+    "audio_release": "YouTube vKNcuTWzTVw",
+    "gap_delta_ms": 0,
+    "bpm_old": 280.0,
+    "bpm_new": 280.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9185,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-12-15 22:24",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 5,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

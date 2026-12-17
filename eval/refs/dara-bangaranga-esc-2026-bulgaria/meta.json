@@ -1,0 +1,23 @@
+{
+  "artist": "DARA",
+  "title": "Bangaranga (ESC 2026 Bulgaria)",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 32060,
+    "audio_release": "YouTube J3oGYo_mekw",
+    "gap_delta_ms": 0,
+    "bpm_old": 272.0,
+    "bpm_new": 272.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8915,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-06-09 22:52",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

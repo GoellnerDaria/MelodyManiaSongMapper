@@ -1,0 +1,23 @@
+{
+  "artist": "Céline Dion",
+  "title": "My Heart Will Go On",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 3440,
+    "audio_release": "YouTube A3QAqZQYLIQ",
+    "gap_delta_ms": 0,
+    "bpm_old": 384.0,
+    "bpm_new": 384.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9490,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-01 00:38",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 6,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

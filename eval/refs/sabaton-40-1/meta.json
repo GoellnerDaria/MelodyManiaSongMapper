@@ -1,0 +1,23 @@
+{
+  "artist": "Sabaton",
+  "title": "40:1",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 6158,
+    "audio_release": "YouTube epeQwq-aYV0",
+    "gap_delta_ms": 0,
+    "bpm_old": 260.2,
+    "bpm_new": 260.2,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8891,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-12-15 21:43",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

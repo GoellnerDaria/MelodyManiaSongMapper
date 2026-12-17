@@ -1,0 +1,23 @@
+{
+  "artist": "Daisuke Hasegawa",
+  "title": "Uragirimono no Requiem (TV)",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Daisuke Hasegawa - Uragirimono no Requiem (TV).mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 333.59,
+    "bpm_new": 333.59,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9180,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-05-19 22:45",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

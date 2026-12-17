@@ -1,0 +1,23 @@
+{
+  "artist": "Franz Ferdinand",
+  "title": "This Fffire (TV)",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Franz Ferdinand - This Fffire (TV).mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 292.18,
+    "bpm_new": 292.18,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8949,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-04 20:02",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

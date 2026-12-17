@@ -1,0 +1,23 @@
+{
+  "artist": "Tokio Hotel",
+  "title": "Automatic",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 7841,
+    "audio_release": "YouTube WhIlqBqRtuw",
+    "gap_delta_ms": 0,
+    "bpm_old": 260.02,
+    "bpm_new": 260.02,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9109,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-04 23:07",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

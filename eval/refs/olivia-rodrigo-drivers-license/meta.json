@@ -1,0 +1,23 @@
+{
+  "artist": "Olivia Rodrigo",
+  "title": "drivers license",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 24309,
+    "audio_release": "YouTube ZmDBbnmKpqQ",
+    "gap_delta_ms": 0,
+    "bpm_old": 287.02,
+    "bpm_new": 287.02,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9129,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-20 23:41",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

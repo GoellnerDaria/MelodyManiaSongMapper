@@ -1,0 +1,23 @@
+{
+  "artist": "ZAYN & Taylor Swift",
+  "title": "I Don’t Wanna Live Forever (Fifty Shades Darker)",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 20567,
+    "audio_release": "YouTube 7F37r50VUTQ",
+    "gap_delta_ms": 0,
+    "bpm_old": 236.04,
+    "bpm_new": 236.04,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9274,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-21 22:39",
+    "played_as": "duet",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

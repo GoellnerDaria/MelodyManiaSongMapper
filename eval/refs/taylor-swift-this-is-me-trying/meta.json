@@ -1,0 +1,23 @@
+{
+  "artist": "Taylor Swift",
+  "title": "this is me trying",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 26186,
+    "audio_release": "YouTube 9bdLTPNrlEg",
+    "gap_delta_ms": 0,
+    "bpm_old": 271.71,
+    "bpm_new": 271.71,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9026,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-10-14 22:36",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

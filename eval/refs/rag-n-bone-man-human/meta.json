@@ -1,0 +1,23 @@
+{
+  "artist": "Rag'n'Bone Man",
+  "title": "Human",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Rag'n'Bone Man - Human.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 299.18,
+    "bpm_new": 299.18,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9298,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-05-19 23:50",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

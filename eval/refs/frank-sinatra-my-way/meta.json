@@ -1,0 +1,23 @@
+{
+  "artist": "Frank Sinatra",
+  "title": "My Way",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Frank Sinatra - My Way.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 305.0,
+    "bpm_new": 305.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9337,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-05 00:01",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 5,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

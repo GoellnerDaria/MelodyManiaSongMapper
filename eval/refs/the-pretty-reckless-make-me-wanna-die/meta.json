@@ -1,0 +1,23 @@
+{
+  "artist": "The Pretty Reckless",
+  "title": "Make Me Wanna Die",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "The Pretty Reckless - Make Me Wanna Die.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 387.99,
+    "bpm_new": 387.99,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9213,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-04 22:48",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "Coldplay",
+  "title": "Viva la vida",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25173,
+    "audio_release": "YouTube dvgZkm1xWPE",
+    "gap_delta_ms": 0,
+    "bpm_old": 276.05,
+    "bpm_new": 276.05,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8890,
+    "player": "Player01",
+    "difficulty": "Medium",
+    "date": "2026-02-24 23:11",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

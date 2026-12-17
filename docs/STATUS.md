@@ -29,13 +29,23 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   onset+pitch F1 0.19, onset F1 0.33, WER 0.19, BPM match 0/3.
   Smoke run on `short.wav` passed (all models on CUDA, chart is #VERSION:1.0.0, parses with 0
   validation problems); checkpoint hashes in `setup/PINS.md`. No baseline charts yet (no References).
-- References so far (3 of 12, all English, all dev by id hash; import with `eval/import_ref.py`):
-  `joji-slow-dancing-in-the-dark` (USDB 25652), `olivia-rodrigo-robert-smith-whats-wrong-with-me`
-  (USDB 32547; two singers on a solo chart, kept on purpose as a hard case, `notes` in meta.json), `conan-gray-yours`
-  (own chart, no GAP header; stray `: 0` line removed before import, also
-  in the `eval/refs_src/` copy; chart.txt keeps `#ARTIST:Conan Grey`, meta.json has the fix). EPIC – Suffering dropped
-  (duet). Sync blocks record the charts as delivered (`gap_delta_ms: 0`); play each through once in
-  Melody Mania to confirm. Originals are in `eval/refs_src/` (gitignored).
+- References: **120 in `eval/refs/`**, imported 2026-12-17 from `eval/refs_src/` (122 folders;
+  EPIC – Suffering refused as a duet; `chappell-roan-pink-pony-club` dropped because its chart fails
+  `validate`: a second `F` layer jumps back from beat 1675 to 1634). Split: 84 dev / 36 test;
+  `vicky-leandros-ich-liebe-das-leben` pinned to `test` so each split has German (2 dev / 1 test;
+  still below the ≥ 5 target). Languages: 105 English (one English/Korean), 9 Japanese, 3 German,
+  1 French, 1 Latin, 1 Swedish.
+  **Sync:** every Reference was sung in Melody Mania (on another PC) with this audio file and
+  scored ≥ 8800 before it was added. This counts as the play-through check, so sync blocks stay as
+  delivered (`gap_delta_ms: 0`), with no per-song GAP review. Scores were recorded 2026-12-17 by
+  `eval/import_scores.py` from the exported report (`scores.log` on the song drive): all 120 are
+  ≥ 8800 (best 8820–9778, 118 on Easy, 2 on Medium). Little Talks and ZAYN & Taylor Swift were
+  scored as **duets** (`played_as: "duet"`); the References use the solo charts, which have the same
+  BPM/GAP as the duet versions, so the sync evidence is indirect for those two.
+  Import fixes were applied to staged copies only, so `eval/refs_src/` is unchanged: Conan Gray
+  (`--artist` fix, stray `: 0` line dropped), Evanescence (no `#MP3` header, so one was added;
+  syncer audio download had failed), Little Talks (solo `.txt` used, `[MULTI]` duet chart skipped;
+  two singers, hard case). `notes` in meta.json record these.
 - Melody Mania built-in AI baseline: **dev split only**, once, under `eval/baselines/melodymania/`;
   record version and settings in its README.
 - `eval/fixtures/short.wav` (20 s clip with singing): supplied by the user, gitignored; path in

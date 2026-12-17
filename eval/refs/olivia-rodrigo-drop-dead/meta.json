@@ -1,0 +1,23 @@
+{
+  "artist": "Olivia Rodrigo",
+  "title": "drop dead",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 31939,
+    "audio_release": "YouTube 78wrful9cVU",
+    "gap_delta_ms": 0,
+    "bpm_old": 264.0,
+    "bpm_new": 264.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9283,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-07-23 00:14",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 6,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

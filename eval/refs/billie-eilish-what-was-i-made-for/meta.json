@@ -1,0 +1,23 @@
+{
+  "artist": "Billie Eilish",
+  "title": "What Was I Made For?",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 27546,
+    "audio_release": "YouTube cW8VLC9nnTo",
+    "gap_delta_ms": 0,
+    "bpm_old": 312.0,
+    "bpm_new": 312.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 9388,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-08-26 22:17",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 3,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artist": "KPop Demon Hunters (Huntr/x)",
+  "title": "Golden",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 31037,
+    "audio_release": "YouTube yebNIHKAC4A",
+    "gap_delta_ms": 0,
+    "bpm_old": 246.0,
+    "bpm_new": 246.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8886,
+    "player": "Player01",
+    "difficulty": "Easy",
+    "date": "2026-07-05 00:05",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

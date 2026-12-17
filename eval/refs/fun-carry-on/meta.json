@@ -1,0 +1,23 @@
+{
+  "artist": "Fun",
+  "title": "Carry On",
+  "sync": {
+    "method": "own",
+    "usdb_id": null,
+    "audio_release": "Fun - Carry On.mp3",
+    "gap_delta_ms": 0,
+    "bpm_old": 416.0,
+    "bpm_new": 416.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8995,
+    "player": "Player02",
+    "difficulty": "Easy",
+    "date": "2026-11-05 22:36",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 2,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}

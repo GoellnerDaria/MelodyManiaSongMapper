@@ -1,0 +1,23 @@
+{
+  "artist": "Adele",
+  "title": "Rolling In The Deep",
+  "sync": {
+    "method": "usdb_syncer",
+    "usdb_id": 25579,
+    "audio_release": "YouTube rYEDA3JcQqw",
+    "gap_delta_ms": 0,
+    "bpm_old": 210.0,
+    "bpm_new": 210.0,
+    "retimed": []
+  },
+  "admission": {
+    "best_score": 8841,
+    "player": "Player01",
+    "difficulty": "Medium",
+    "date": "2026-04-14 23:53",
+    "played_as": "solo",
+    "scores_at_or_above_threshold": 1,
+    "threshold": 8800,
+    "source": "Melody Mania score report"
+  }
+}
