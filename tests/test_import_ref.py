@@ -1,5 +1,7 @@
 """eval/import_ref.py: a song folder (Chart + audio, optional USDB syncer .usdb) becomes a Reference."""
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -103,3 +105,14 @@ def test_chart_without_audio_header_is_refused(tmp_path):
 
     with pytest.raises(ValueError, match="#MP3"):
         import_ref(src, tmp_path / "refs")
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_video_audio_is_stream_copied_to_m4a(tmp_path):
+    chart = CHART.replace("Slow Dancing In The Dark.m4a", "Slow Dancing In The Dark.mp4")
+    src = song_folder(tmp_path, chart=chart, files=())
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=16x16:d=1",
+                    "-f", "lavfi", "-i", "sine=frequency=440:duration=1", "-c:v", "libx264",
+                    "-c:a", "aac", "-shortest", str(src / "Joji - Slow Dancing In The Dark.mp4")], check=True)
+    ref = import_ref(src, tmp_path / "refs")
+    assert sorted(p.name for p in ref.iterdir()) == ["audio.m4a", "chart.txt", "meta.json"]

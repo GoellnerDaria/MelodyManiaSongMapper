@@ -3,6 +3,7 @@
     uv run python eval/import_ref.py "<song folder>" [--id ID] [--artist A] [--title T] [--split dev|test]
 
 Writes eval/refs/<id>/{chart.txt, meta.json, audio.<ext>}; the source folder is left untouched.
+If the chart names a video, its AAC audio stream is copied (no re-encode) to audio.m4a.
 The Chart is copied unchanged (git normalizes its line endings on commit). See eval/refs/README.md for the meta.json fields.
 """
 from __future__ import annotations
@@ -11,12 +12,14 @@ import argparse
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+VIDEO_EXT = (".mp4", ".mkv", ".mov")  # charts whose #MP3 names a video: audio stream copied to audio.m4a
 sys.path.insert(0, str(ROOT))
 
 from vm import ultrastar as us  # noqa: E402
@@ -74,13 +77,27 @@ def import_ref(src: Path, refs_dir: Path, *, ref_id: str | None = None, artist: 
     tmp = Path(tempfile.mkdtemp(prefix=f".{ref.name}.", dir=ref.parent))
     try:
         shutil.copyfile(chart_path, tmp / "chart.txt")
-        shutil.copyfile(audio, tmp / f"audio{audio.suffix.lower()}")
+        if audio.suffix.lower() in VIDEO_EXT:
+            _extract_audio(audio, tmp / "audio.m4a")
+        else:
+            shutil.copyfile(audio, tmp / f"audio{audio.suffix.lower()}")
         write_json(tmp / "meta.json", meta)
         tmp.rename(ref)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
     return ref
+
+
+def _extract_audio(video: Path, dest: Path) -> None:
+    """Copy the first audio stream out of a video without re-encoding (same samples, same timing)."""
+    codec = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                            "stream=codec_name", "-of", "csv=p=0", str(video)],
+                           capture_output=True, text=True, check=True).stdout.strip()
+    if codec != "aac":
+        raise ValueError(f"{video}: audio codec {codec or 'none'!r}, expected aac to copy into .m4a")
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-map", "0:a:0", "-vn", "-c:a", "copy",
+                    str(dest)], check=True)
 
 
 def _one(paths, src: Path, what: str) -> Path:
