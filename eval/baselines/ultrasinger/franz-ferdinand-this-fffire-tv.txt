@@ -1,0 +1,88 @@
+#VERSION:1.0.0
+#ARTIST:Unknown Artist
+#TITLE:Franz Ferdinand - This Fffire (TV)
+#LANGUAGE:English
+#MP3:Unknown Artist - Franz Ferdinand - This Fffire (TV).mp3
+#BPM:394.78
+#GAP:10881
+#CREATOR:UltraSinger [GitHub] 0.0.13
+#COMMENT:UltraSinger [GitHub] 0.0.13 | Score: total: 3278, notes: 2930 line: 348, golden: 0
+: 0 38 -6 Eyes 
+: 42 3 -8 burn
+: 45 14 -3 ing 
+: 61 3 -8 away
+: 64 12 -11 ~ 
+: 79 6 -8 to 
+: 86 22 -8 me
+: 108 3 -5 ~
+: 111 1 -8 ~ 
+- 112
+: 188 14 -5 Eyes
+: 202 3 -3 ~
+: 205 3 -8 ~ 
+: 209 6 -8 des
+: 215 3 -6 troy
+: 218 11 -3 ing 
+: 232 6 -8 souls
+: 238 3 -11 ~ 
+: 244 29 -10 feeling 
+- 273
+: 322 64 1 Now 
+: 387 10 4 there 
+: 399 3 4 is 
+: 405 1 -23 a 
+: 408 17 4 fire 
+: 426 4 2 in 
+: 431 19 2 me 
+: 450 1 2 A 
+: 451 3 2 fire 
+- 454
+: 469 2 -3 that 
+: 474 17 4 burns 
+- 491
+: 1315 9 2 This
+: 1328 9 2 ~
+: 1342 2 -13 ~
+: 1344 5 6 ~
+: 1364 3 -18 ~
+: 1367 10 7 ~ 
+- 1377
+: 1379 16 4 fire 
+: 1399 2 4 is 
+: 1405 3 1 out 
+: 1409 2 7 of 
+: 1412 3 6 con
+: 1415 2 2 ~
+: 1417 3 7 ~
+: 1420 12 2 trol 
+: 1433 1 4 I'm 
+: 1436 19 4 burning 
+- 1455
+: 1463 2 4 I'm 
+: 1467 5 7 burn
+: 1472 6 4 ing 
+: 1478 3 7 I'm
+: 1481 3 2 ~
+: 1484 3 6 ~ 
+: 1490 9 4 burning 
+: 1505 2 4 I'm 
+: 1508 5 7 burn
+: 1513 5 4 ing 
+: 1520 14 4 down
+: 1534 2 -3 ~ 
+: 1536 2 -3 I'm 
+- 1538
+: 1783 7 4 burning 
+: 1791 2 4 I'm 
+: 1794 11 4 burning 
+- 1805
+: 1813 2 4 I'm 
+: 1816 11 4 burning 
+- 1827
+: 1845 3 4 I'm 
+: 1853 2 4 burn
+: 1855 7 7 ing
+: 1862 4 4 ~ 
+: 1868 14 2 down
+: 1882 4 -3 ~ 
+E

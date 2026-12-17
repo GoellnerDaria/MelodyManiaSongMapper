@@ -1,0 +1,328 @@
+#VERSION:1.0.0
+#ARTIST:Unknown Artist
+#TITLE:audio
+#LANGUAGE:English
+#MP3:Unknown Artist - audio.mp3
+#BPM:384.85
+#GAP:49636
+#CREATOR:UltraSinger [GitHub] 0.0.13
+#COMMENT:UltraSinger [GitHub] 0.0.13 | Score: total: 5724, notes: 5166 line: 558, golden: 0
+: 0 12 7 Rising 
+: 17 5 7 up 
+- 22
+: 43 7 5 back 
+: 52 4 3 on 
+: 58 4 7 the 
+: 62 18 5 street 
+- 80
+: 113 4 5 Did 
+: 118 4 5 my 
+: 124 11 3 time 
+: 141 5 5 took 
+: 149 5 7 my 
+: 155 26 5 chances 
+- 181
+: 225 8 7 Went 
+: 234 2 10 the 
+: 237 11 10 distance
+: 248 5 7 ~ 
+: 255 6 5 now 
+: 264 3 5 I'm 
+: 269 10 5 back 
+: 282 5 5 on 
+: 288 7 3 my 
+: 296 7 3 feet 
+: 311 6 0 Just 
+: 320 2 3 a 
+: 323 10 3 man 
+- 333
+: 343 3 5 and 
+: 347 5 3 his 
+: 354 12 3 will 
+: 368 6 5 to 
+: 375 26 5 survive 
+- 401
+: 444 7 7 So 
+: 453 8 7 many 
+: 463 14 5 times 
+- 477
+: 492 3 3 it 
+: 496 6 5 hap
+: 502 5 3 pens 
+: 509 6 7 too 
+: 517 18 5 fast 
+- 535
+: 558 6 5 You 
+: 565 8 5 trade 
+: 573 5 5 your 
+: 580 6 5 pas
+: 586 6 2 sion 
+: 593 5 7 for 
+: 599 25 5 glory 
+- 624
+: 671 7 7 Don't 
+: 680 5 7 lose 
+: 686 2 10 your 
+: 689 10 10 grip 
+- 699
+: 711 3 5 on 
+: 715 3 3 the 
+: 721 11 5 dreams 
+: 736 2 5 of 
+: 740 8 3 the 
+: 749 9 3 past 
+: 763 3 0 You 
+: 767 7 3 must 
+: 777 9 3 fight 
+: 791 6 5 just 
+: 798 5 3 to 
+: 805 8 5 keep 
+: 820 7 5 them 
+: 829 3 3 alive
+: 832 27 7 ~ 
+- 859
+: 873 4 5 It's 
+: 881 3 7 the 
+: 885 6 7 eye 
+- 891
+: 909 3 8 of 
+: 913 2 8 the 
+: 916 17 8 tiger 
+: 934 4 7 it's 
+: 940 3 3 the 
+: 947 8 3 thrill 
+: 959 3 5 of 
+: 963 3 7 the 
+: 969 7 5 fight 
+: 983 20 5 Rising 
+: 1007 3 8 up 
+: 1017 8 8 to 
+: 1026 4 8 the 
+: 1031 7 8 chal
+: 1038 8 7 lenge 
+: 1048 1 3 of 
+: 1054 5 3 our 
+: 1061 23 7 rival 
+- 1084
+: 1099 3 5 And 
+: 1107 10 7 the 
+: 1118 7 8 last 
+: 1131 8 8 known 
+: 1140 17 8 survivor 
+: 1158 3 8 starts
+: 1161 5 5 ~ 
+: 1167 4 3 his 
+: 1174 8 3 prey 
+: 1183 3 5 in 
+: 1189 4 7 the 
+: 1196 5 5 night 
+- 1201
+: 1213 3 5 And 
+: 1221 7 7 he's 
+: 1230 10 7 watch
+: 1240 10 7 ing 
+: 1253 4 8 us 
+: 1264 4 10 all 
+: 1269 5 8 with 
+: 1277 8 10 the 
+- 1285
+: 1311 4 12 eye 
+- 1315
+: 1332 2 5 of 
+: 1335 2 3 the 
+: 1338 11 3 ti
+: 1349 11 3 ger 
+- 1360
+: 1471 7 7 Face 
+: 1479 2 -4 to 
+: 1482 13 7 face 
+- 1495
+: 1517 5 5 out 
+: 1523 1 3 at 
+: 1527 7 7 night
+: 1534 17 5 ~ 
+: 1551 5 3 Hangin'
+: 1584 10 7 ~ 
+- 1594
+: 1595 11 3 tough 
+: 1611 11 7 stayin' 
+: 1626 20 5 hungry 
+- 1646
+: 1690 6 7 They 
+: 1696 8 7 stack 
+: 1705 4 10 the 
+: 1714 7 12 odds 
+: 1725 7 5 till 
+: 1733 4 3 we 
+: 1739 12 7 take 
+: 1756 5 3 to 
+: 1762 3 3 the 
+: 1766 12 5 street 
+: 1782 6 0 For 
+: 1789 2 12 the 
+: 1792 22 3 Cupid's 
+: 1818 2 2 a 
+: 1824 12 3 skill 
+: 1837 3 3 to 
+: 1844 4 3 sur
+: 1848 32 7 vive 
+- 1880
+: 1891 4 5 It's 
+: 1899 3 7 the 
+: 1903 5 7 Eye 
+- 1908
+: 1926 3 8 of 
+: 1930 3 8 the 
+: 1934 14 7 Tiger 
+: 1950 7 7 It's 
+: 1959 1 3 the 
+: 1965 7 3 thrill 
+: 1976 3 5 of 
+: 1980 4 7 the 
+: 1987 7 5 fight 
+: 2001 19 5 Passing 
+: 2024 8 8 up 
+: 2036 7 8 to 
+: 2044 4 8 the 
+: 2049 7 8 chal
+: 2056 8 7 lenge 
+: 2066 1 3 of 
+: 2072 4 3 our 
+: 2078 24 7 rival 
+- 2102
+: 2116 4 5 And 
+: 2121 1 5 the 
+: 2124 20 7 last 
+: 2149 8 8 known 
+: 2157 9 7 sur
+: 2166 8 8 vivor 
+: 2175 8 5 Stomps 
+: 2184 4 3 his 
+: 2190 9 3 way 
+: 2201 2 5 in 
+: 2205 6 7 the 
+: 2212 7 5 night 
+- 2219
+: 2229 4 5 And 
+: 2237 8 7 he's 
+: 2247 9 7 watch
+: 2256 9 7 ing 
+: 2270 3 8 us 
+: 2273 12 8 now 
+: 2286 6 8 With 
+: 2294 9 10 the 
+- 2303
+: 2326 5 12 Eye 
+- 2331
+: 2350 2 5 of 
+: 2353 2 3 the 
+: 2357 37 5 Tiger 
+- 2394
+: 2603 11 7 Risin' 
+: 2620 4 7 up 
+- 2624
+: 2645 6 5 straight 
+: 2652 6 3 to 
+: 2660 4 7 the 
+: 2666 16 5 top 
+- 2682
+: 2715 6 5 Hell 
+: 2722 2 5 to 
+: 2725 11 3 guts 
+: 2743 5 5 got 
+: 2750 5 7 the 
+: 2757 20 5 glory 
+- 2777
+: 2827 7 7 Went 
+: 2835 2 10 the 
+: 2838 8 10 dis
+: 2846 8 7 tance 
+: 2856 6 5 now 
+: 2864 4 3 I'm 
+: 2870 8 5 not 
+: 2880 14 5 gonna 
+: 2896 13 5 stop 
+: 2912 3 0 Just
+: 2915 3 7 ~ 
+: 2921 2 2 a 
+: 2924 9 3 man 
+- 2933
+: 2943 3 5 and 
+: 2948 5 3 his 
+: 2955 11 3 will 
+: 2968 6 5 to 
+: 2975 30 5 survive 
+- 3005
+: 3021 5 7 It's 
+: 3029 8 7 deep 
+: 3037 3 7 eye 
+- 3040
+: 3056 5 8 of 
+: 3062 3 8 the 
+: 3065 16 8 tiger 
+: 3081 6 7 It's 
+: 3089 2 3 the 
+: 3096 10 3 thrill 
+: 3107 3 7 of 
+: 3111 4 7 the 
+: 3117 7 5 fights 
+: 3131 19 5 Passing 
+: 3155 6 8 up 
+: 3166 7 8 to 
+: 3174 4 8 the 
+: 3180 7 8 chal
+: 3187 7 7 lenge 
+: 3196 2 5 of 
+: 3202 5 3 our 
+: 3209 23 7 rival 
+- 3232
+: 3246 7 5 And 
+: 3255 9 7 the 
+: 3265 8 8 last 
+: 3279 8 8 known 
+: 3287 18 7 survivor 
+: 3306 3 8 starts
+: 3309 5 5 ~ 
+: 3316 2 3 his 
+: 3322 8 3 prey 
+: 3332 2 5 in 
+: 3336 5 7 the 
+: 3343 7 5 night 
+- 3350
+: 3359 5 5 I'll 
+: 3368 9 7 be 
+: 3379 19 8 watching 
+: 3401 4 8 I 
+: 3406 10 8 swear 
+: 3416 8 8 with 
+: 3426 8 10 the 
+- 3434
+: 3504 3 12 eyes
+: 3507 3 7 ~ 
+- 3510
+: 3536 5 5 of 
+: 3544 2 3 the 
+: 3546 37 5 tiger 
+- 3583
+: 3854 4 0 The 
+- 3858
+: 3868 12 5 Iron 
+: 3881 32 5 Tiger 
+- 3913
+: 4080 3 0 The 
+- 4083
+: 4093 13 5 Iron 
+: 4107 30 5 Tiger
+: 4137 7 0 ~
+: 4144 3 12 ~ 
+- 4147
+: 4305 5 0 The 
+- 4310
+: 4320 12 5 Iron 
+: 4333 38 3 Tiger 
+- 4371
+: 4532 4 0 The 
+- 4536
+: 4546 9 5 Iron 
+: 4559 30 5 Tiger 
+E

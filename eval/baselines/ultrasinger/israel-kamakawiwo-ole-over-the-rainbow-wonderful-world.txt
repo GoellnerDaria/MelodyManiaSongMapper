@@ -1,0 +1,426 @@
+#VERSION:1.0.0
+#ARTIST:Israel Kamakawiwo'ole
+#TITLE:Somewhere Over The Rainbow
+#LANGUAGE:English
+#GENRE:World
+#MP3:Israel Kamakawiwo'ole - Somewhere Over The Rainbow.mp3
+#BPM:373.24
+#GAP:1376
+#CREATOR:UltraSinger [GitHub] 0.0.13
+#COMMENT:UltraSinger [GitHub] 0.0.13 | Score: total: 5252, notes: 4756 line: 496, golden: 0
+: 0 7 -10 Okay 
+: 8 4 -13 this 
+: 14 3 -12 one's 
+: 18 4 -15 for 
+: 23 6 -12 Gabby
+: 29 3 -13 ~
+: 32 4 -10 ~ 
+- 36
+: 405 34 0 Ooh 
+: 447 29 4 ooh 
+: 483 7 -1 ooh 
+: 493 19 -1 ooh
+: 512 13 2 ~ 
+- 525
+: 545 11 2 Ooh 
+: 561 9 0 ooh 
+- 570
+: 591 51 -1 ooh 
+- 642
+: 654 4 0 ooh 
+- 658
+: 837 13 -3 Ooh
+: 850 33 -1 ~ 
+- 883
+: 906 58 -1 ooh 
+: 966 56 0 somewhere 
+- 1022
+: 1044 7 -3 over
+: 1051 11 -7 ~ 
+: 1065 7 -3 the 
+: 1073 33 -1 rainbow 
+- 1106
+: 1145 10 -13 way
+: 1155 5 -12 ~ 
+- 1160
+: 1171 4 -5 up 
+: 1177 29 -5 high 
+- 1206
+: 1266 15 -17 And 
+: 1284 14 -8 the 
+- 1298
+: 1318 7 -8 dreams
+: 1325 6 -7 ~ 
+: 1333 8 -8 that 
+: 1346 5 -8 you 
+: 1354 3 -7 dream
+: 1357 10 -10 ~ 
+: 1373 4 -10 of 
+- 1377
+: 1394 7 -10 once 
+: 1409 6 -15 in 
+: 1420 3 -13 a 
+: 1425 22 -10 lul
+: 1452 7 -10 ~
+: 1459 3 -15 ~
+: 1462 17 -10 laby
+: 1479 23 -5 ~
+: 1502 18 0 ~ 
+- 1520
+: 1602 35 0 Somewhere
+: 1637 16 -5 ~ 
+- 1653
+: 1680 17 -3 over 
+: 1700 6 -1 the 
+: 1708 14 2 rain
+: 1722 15 -1 bow 
+- 1737
+: 1779 6 -3 blue
+: 1785 16 0 birds
+: 1801 9 -3 ~ 
+: 1811 26 -7 fly 
+- 1837
+: 1907 9 -17 And 
+: 1919 7 -12 the
+: 1926 10 -7 ~ 
+- 1936
+: 1953 13 -8 dreams 
+: 1969 8 -8 that 
+: 1980 6 -8 you 
+: 1989 14 -8 dream 
+: 2007 3 -8 of 
+- 2010
+: 2024 13 -12 dreams 
+: 2038 13 -13 really
+: 2051 7 -12 ~ 
+: 2060 8 -10 do 
+- 2068
+: 2086 5 -10 come 
+: 2094 19 -7 true
+: 2113 96 2 ~ 
+- 2209
+: 2225 17 0 Someday 
+: 2243 4 0 you'll 
+: 2248 12 0 wish 
+: 2262 16 0 upon 
+: 2280 1 -5 a 
+: 2282 3 0 star
+: 2285 8 -5 ~ 
+- 2293
+: 2305 5 -1 wake 
+: 2313 2 -1 up 
+: 2323 8 -1 where 
+: 2331 3 -1 the 
+: 2336 9 -1 clouds 
+: 2348 3 -1 are 
+: 2354 8 -1 far 
+: 2363 39 -1 behind 
+- 2402
+: 2505 7 0 Where 
+: 2514 11 0 trouble 
+: 2528 12 0 melts 
+: 2542 6 0 like 
+: 2551 6 0 lemon
+: 2557 6 -5 ~ 
+: 2564 9 -5 drops 
+- 2573
+: 2585 3 -5 High
+: 2588 8 -1 ~ 
+: 2598 9 -1 above 
+: 2608 4 -1 the 
+: 2616 6 2 chim
+: 2622 12 -1 ney 
+: 2637 8 -1 top 
+: 2646 6 -1 that's 
+: 2655 15 -3 where 
+- 2670
+: 2717 6 -3 You'll 
+: 2726 32 2 find 
+: 2761 12 0 me 
+: 2779 5 0 oh 
+- 2784
+: 2795 33 -1 Some
+: 2828 3 -1 where
+: 2831 29 2 ~ 
+: 2868 22 -1 over 
+: 2893 5 -1 the 
+: 2901 10 2 rain
+: 2911 16 -1 bow 
+- 2927
+: 2971 32 -1 Bluebirds 
+: 3005 16 0 fly 
+- 3021
+: 3098 9 -15 And 
+: 3110 3 -17 the
+: 3113 12 -8 ~ 
+- 3125
+: 3144 12 -7 dream 
+: 3158 8 -8 that 
+: 3170 8 -8 you 
+: 3179 10 -7 did 
+: 3193 8 -8 too 
+: 3209 4 -8 Oh 
+: 3214 10 -10 why 
+- 3224
+: 3244 4 -12 oh 
+: 3249 11 -12 why 
+- 3260
+: 3276 9 -10 can't
+: 3285 17 -10 ~
+: 3302 15 -5 ~ 
+- 3317
+: 3334 7 0 I? 
+- 3341
+: 3362 40 2 Well 
+: 3408 4 0 I 
+: 3412 7 0 see 
+: 3422 3 0 trees
+: 3425 12 -13 ~ 
+: 3445 4 -12 of 
+: 3457 3 -12 green
+: 3460 10 -5 ~ 
+: 3477 4 -5 and 
+- 3481
+: 3501 7 -5 red 
+: 3510 14 -3 roses 
+: 3528 9 -5 too 
+- 3537
+: 3571 5 -8 I'll 
+: 3578 10 -7 watch 
+: 3590 7 -7 them 
+: 3599 13 -8 bloom 
+: 3615 11 -12 for 
+- 3626
+: 3652 6 -10 me 
+: 3660 4 -10 and 
+: 3669 9 -8 you 
+: 3686 6 -8 And 
+: 3700 3 -10 I 
+- 3703
+: 3715 5 -13 think 
+: 3722 4 -12 to 
+: 3727 23 -13 myself 
+- 3750
+: 3793 9 -15 What 
+: 3806 3 -13 a 
+: 3810 14 -13 wonder
+: 3824 19 -12 ful 
+: 3845 6 -10 world
+: 3851 38 -7 ~ 
+- 3889
+: 3962 3 -12 I 
+- 3965
+: 3975 6 -12 see 
+: 3982 7 -15 skies
+: 3989 18 -13 ~ 
+: 4013 6 -12 of 
+: 4022 3 -10 blue
+: 4025 11 -7 ~ 
+: 4042 4 -5 and 
+: 4053 3 -5 I 
+: 4057 6 -5 see 
+- 4063
+: 4075 3 -8 clouds
+: 4078 8 -3 ~ 
+: 4089 4 -3 of 
+: 4094 8 -5 white 
+: 4110 7 -5 and 
+: 4121 5 -10 the 
+: 4129 6 -10 bright
+: 4135 4 -7 ~
+: 4139 4 -10 ~
+: 4143 14 -7 ness 
+: 4159 3 -7 of 
+: 4165 10 -8 day 
+- 4175
+: 4212 3 -10 I 
+: 4217 7 -10 like 
+: 4226 2 -10 the 
+: 4230 16 -10 dark 
+- 4246
+: 4256 5 -8 and 
+: 4266 4 -8 I 
+- 4270
+: 4280 6 -12 think 
+: 4287 4 -12 to 
+: 4293 35 -13 myself 
+- 4328
+: 4357 10 -15 what 
+: 4372 3 -13 a 
+: 4376 32 -12 wonderful 
+: 4410 40 -10 world 
+- 4450
+: 4541 6 -12 The 
+: 4549 16 -10 colors 
+: 4570 4 -10 of 
+: 4576 3 -10 the 
+: 4581 11 -10 rainbow 
+- 4592
+: 4610 7 -12 so 
+: 4619 13 -7 pretty 
+: 4640 4 -8 in 
+: 4645 3 -10 the 
+: 4649 10 -8 sky 
+: 4660 1 -8 are 
+- 4661
+: 4689 15 -12 also 
+: 4709 4 -10 on 
+: 4714 2 -10 the 
+: 4719 6 -10 faces
+: 4725 7 -13 ~ 
+- 4732
+: 4751 3 -10 of 
+: 4758 10 -7 people 
+: 4775 13 -8 passing 
+: 4789 8 -8 by 
+: 4798 1 -8 I 
+- 4798
+: 4816 6 -5 see 
+: 4826 17 -5 friends 
+: 4843 16 -3 shaking 
+: 4862 13 -5 hands 
+: 4877 3 -5 singing
+: 4880 8 -12 ~ 
+- 4888
+: 4905 3 -7 how
+: 4908 5 -3 ~ 
+: 4915 13 -3 do 
+: 4931 11 -5 you 
+: 4942 2 -7 do? 
+- 4944
+: 4975 8 -5 They 
+: 4984 13 -3 really 
+: 4999 12 -5 say 
+: 5012 1 -5 I 
+- 5013
+: 5052 1 -7 I 
+: 5054 4 -7 love 
+: 5058 2 -7 you 
+- 5060
+: 5165 2 -5 I 
+: 5169 5 -5 hear 
+: 5177 30 2 babies 
+: 5210 18 2 cry 
+: 5231 5 -1 and 
+: 5241 3 -1 I 
+- 5244
+: 5254 4 -3 watch
+: 5258 7 0 ~ 
+: 5267 11 -1 them 
+: 5281 13 0 grow 
+- 5294
+: 5316 3 -7 They'll
+: 5319 9 -3 ~ 
+: 5329 8 -3 learn 
+: 5341 7 -3 much 
+: 5351 12 -5 more 
+- 5363
+: 5394 6 -1 than 
+: 5402 14 -1 we'll 
+: 5419 13 -3 know 
+: 5438 6 -3 And 
+: 5448 2 -3 I 
+- 5450
+: 5463 6 -12 think 
+: 5471 3 -12 to 
+: 5475 28 -12 myself 
+- 5503
+: 5540 11 -15 What 
+: 5553 3 -13 a 
+: 5558 11 -13 won
+: 5569 3 -15 der
+: 5572 8 -12 ~
+: 5580 10 -12 ful 
+: 5592 19 -10 world
+: 5611 36 -1 ~ 
+- 5647
+: 5672 13 -8 World
+: 5685 35 -1 ~ 
+: 5722 22 0 Someday 
+: 5744 1 0 I 
+: 5746 12 0 wish 
+: 5759 17 0 upon
+: 5776 1 -3 ~ 
+: 5778 1 0 a 
+: 5779 3 0 star
+: 5782 9 -5 ~ 
+- 5791
+: 5803 8 -1 Wake 
+: 5816 3 -1 up 
+: 5821 8 -1 where 
+: 5829 3 -1 the 
+: 5833 9 -1 clouds 
+: 5845 4 -1 are 
+: 5851 9 -1 far 
+: 5861 13 -3 be
+: 5874 13 -3 hind 
+- 5887
+: 6002 7 0 Where 
+: 6011 12 -1 trouble 
+: 6025 7 0 melts 
+: 6037 7 0 like 
+: 6046 3 0 lemon
+: 6049 8 -7 ~ 
+: 6058 10 -5 drops 
+- 6068
+: 6080 10 -3 High 
+: 6092 9 -1 above 
+: 6103 4 -1 the 
+: 6110 10 2 chim
+: 6120 10 -1 ney 
+: 6131 8 -1 top 
+: 6141 7 -1 that's 
+: 6150 20 -3 where 
+: 6170 3 -3 You'll 
+- 6173
+: 6219 34 2 find 
+: 6255 22 0 me 
+: 6277 1 0 oh 
+- 6278
+: 6289 36 -1 Some
+: 6325 36 2 where 
+- 6361
+: 6370 17 -1 over 
+: 6389 5 -1 the 
+: 6397 24 2 rainbow
+: 6421 4 -1 ~ 
+: 6425 2 -1 Way 
+: 6427 1 -1 up 
+: 6429 17 -1 high
+: 6464 3 -7 ~ 
+- 6467
+: 6605 5 -10 The 
+: 6610 4 -8 dream 
+: 6615 2 -7 that 
+: 6619 2 -7 you 
+- 6621
+: 6640 5 -7 dare 
+: 6646 2 -8 to 
+: 6648 3 -8 Why 
+: 6652 1 -8 oh 
+: 6656 2 -15 why 
+: 6659 3 -13 can't 
+: 6662 1 -13 I? 
+: 6664 3 -15 I 
+: 6667 81 -12 Ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+: 6748 10 -10 ~
+: 6758 8 -13 ~
+: 6771 30 -10 ~
+: 6801 56 -1 ~
+: 6861 13 -8 ~
+: 6874 20 -5 ~
+: 6894 24 0 ~
+: 6923 72 4 ~
+: 6995 36 -1 ~
+: 7031 13 2 ~
+: 7044 9 -1 ~
+: 7053 41 2 ~
+: 7122 3 -3 ~
+: 7125 53 0 ~
+: 7204 89 0 ~ 
+- 7293
+: 7450 3 -10 Uh 
+: 7458 2 -10 uh 
+: 7467 1 -10 uh 
+: 7477 3 -12 uh 
+E
