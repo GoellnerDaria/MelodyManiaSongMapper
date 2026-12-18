@@ -14,7 +14,7 @@ Work one roadmap phase per session. Current phase status is tracked in `docs/STA
 - Load one GPU model at a time; free it (del + torch.cuda.empty_cache()) before exit.
 - Never vendor model weights into git. Downloads go to $VM_MODELS (default ~/vm-models).
 - Any change to a model or rule must be scored with `python eval/run.py` before and after; paste both scores in the commit message.
-- Pin every dependency (uv.lock / conda env export). Record upstream repo commit hashes in setup/PINS.md.
+- Pin every dependency (uv.lock / `setup/<env>.freeze.txt`; all envs are uv, see docs/adr/0001). Record upstream repo commit hashes in setup/PINS.md.
 - The repo root is this folder (the guide calls it `voice-mapper/`).
 - Dev tooling (orchestrator, eval, tests) runs from the root uv project: `uv run pytest`, `uv run python vm.py ...`.
 
@@ -32,8 +32,8 @@ voice-mapper/
     s00_ingest.py          # env: misc
     s01_separate.py        # env: sep
     s02_lyrics.py          # env: asr
-    s03_align.py           # env: asr (Qwen aligner) + subprocess to env: sofa
-    s04_notes.py           # env: notes (SingMelody) + subprocess to env: game
+    s03_align.py           # env: asr (Qwen aligner) + subprocess to env: hfa
+    s04_notes.py           # env: notes (openvpi/GAME code: SingMelody + GAME-1.0-large checkpoints)
     s05_pitch.py           # env: misc
     s06_beats.py           # env: misc
     s07_chart.py           # env: misc (pure python + numpy)
@@ -111,8 +111,8 @@ Each spec lists the steps, the outputs, and the checks that should raise a warni
 
 ### s04 – Notes
 
-1. SingMelody (notes env) with `03_alignment.TextGrid` and `01_lead_dry.wav` → notes per word.
-2. GAME `infer.py align` (game env) on the same word boundaries → second set of notes.
+1. SingMelody checkpoint via openvpi/GAME `infer.py align --nsteps 1` (notes env; our wrapper, see docs/adr/0002) with the word tier of `03_alignment.TextGrid` and `01_lead_dry.wav` → notes per word.
+2. GAME-1.0-large via the same `infer.py align` on the same word boundaries → second set of notes.
 3. Vote per word: same note count and pitches within 0.5 semitone → accept. Otherwise choose the candidate whose notes best match the RMVPE/PESTO agreement f0 (median per note), tie → SingMelody.
 4. Store both candidates plus the voted result and a per-word confidence in `04_notes.json`.
 

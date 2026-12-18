@@ -3,7 +3,7 @@
 | Phase | Goal | State |
 | --- | --- | --- |
 | 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
-| 1 | Six envs + all checkpoints | – |
+| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: grilling 2026-12-18 |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
 | 4 | Charting rules + threshold tuning | – |
@@ -73,6 +73,53 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   dropped: 15 runs by hand are quicker.
 - `eval/fixtures/short.wav` (20 s clip with singing): supplied by the user, gitignored; path in
   `config.toml` → `[eval] fixture_audio`.
+
+## Phase 1 – decisions (grilling 2026-12-18)
+
+- **Smoke tests are model-level.** Stages are still stubs, so each `setup/<env>.sh` ends with
+  `setup/smoke/<env>.py`: load each checkpoint on CUDA, run inference on `eval/fixtures/short.wav`,
+  check that the outputs look sane (files, shapes, durations, non-empty text), and record peak VRAM.
+  These scripts are thrown away or folded into the stages in phase 2.
+- **uv for all six envs, no Miniforge** (`docs/adr/0001-uv-for-all-stage-envs.md`). MFA is deferred.
+- s03 calls env **hfa** (CLAUDE.md fixed). SOFA SynthGT is an alternative only and is not downloaded
+  in phase 1.
+- Repos: latest release tag if the repo has one, else HEAD. The commit goes into PINS.md, and the
+  scripts check that exact commit out (as `ultrasinger.sh` does).
+- All weights live under `$VM_MODELS` (default `~/vm-models`): `HF_HOME=$VM_MODELS/hf` and
+  `TORCH_HOME=$VM_MODELS/torch`, set in `setup/common.sh` and in `vm/paths.py` for stage subprocesses.
+- GAME: PyTorch from the release weights (phase 5 fine-tunes it). The ONNX mirror is a fallback only.
+- HubertFA GTSinger runs through `infer.py` (torch < 2.9) with no ONNX export.
+- Licenses: personal, non-commercial use, so the CC-BY-NC(-SA) and unlicensed weights are fine. Record
+  each license in PINS.md and never bundle weights.
+- `setup/VRAM.md`: per model, both `torch.cuda.max_memory_allocated()` and an `nvidia-smi` sampled
+  peak (onnxruntime models are invisible to torch).
+- Phone alignment: download both HubertFA GTSinger (English, CMUdict) and wolfgitpr HubertFA v0.0.7
+  (`1218_hfa_model_new_dict.zip`: zh/ja/en). Other languages get no phone tier for now (s07 splits
+  proportionally). Phase 1 runs a smoke test only on GTSinger.
+- `setup/sep.sh` copies HyperACE's `v2_voc/bs_roformer.py` into the MSST clone as a new model type.
+  This local patch is listed in PINS.md. The dereverb source is `anvuew/dereverb_bs_roformer`
+  (`dereverb_bs_roformer_anvuew_sdr_22.5050.ckpt`, GPL-3.0); the guide's `deverb_bs_roformer` repo name is wrong.
+- Smoke tests are chained in pipeline order into `work/_smoke/` (sep → asr → misc → hfa → notes).
+  A smoke test with missing inputs fails with "run setup/<env>.sh first"; `setup/all.sh` runs them all.
+- torch 2.8.0+cu128 in every env, unless a repo refuses it.
+- misc is a stage env only (s00, s05–s08). Dev tooling stays in the root uv project.
+- `download_models.sh` fetches only the chosen files, pinned to the HF revision SHA, and checks each
+  SHA-256 against PINS.md on re-runs.
+- asr: no flash-attn; use torch SDPA. The smoke test records ASR and aligner runtime in VRAM.md.
+  Add the pinned prebuilt wheel (`flash_attn-2.8.3.post2+cu12torch2.8…cp312`) only if ASR is a real
+  share of per-song time. Never build from source: the system nvcc is CUDA 13.5, torch is cu128.
+- **SingMelody runs on openvpi/GAME code** through our own wrapper (`docs/adr/0002`). Its code repo is
+  404; the HF weights match GAME's architecture. There is no SingMelody env: the env running GAME code
+  is named **`notes`** and hosts both checkpoints (SingMelody, GAME-1.0-large from release v1.0.0)
+  plus phase 5 training. So there are five envs: sep, asr, hfa, misc, notes. The smoke test runs
+  both checkpoints with `--t0 0` (placeholder); finding t is a GitHub issue.
+- Naming: "Melody Mania" is the game, "GAME" only the openvpi model.
+- misc gets `pyphen` only in phase 1. eng-syl pulls in full TensorFlow and is decided in phase 4
+  (own CPU env, `tensorflow-cpu`, or another splitter).
+- A missing `short.wav` makes a smoke test **fail** (exit 1), not skip.
+- Build order: `setup/common.sh` + `download_models.sh` → sep → asr → misc → hfa → notes →
+  `setup/all.sh` + `setup/VRAM.md`, one commit per env once its smoke test passes. No eval scores in
+  these commits: no model or rule changes.
 
 ## Machine notes (2026-12-11)
 

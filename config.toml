@@ -28,9 +28,10 @@ agree_cents = 50
 octave_tol_semitones = 0.5
 
 [s04]
-models = ["singmelody", "game"]   # phase 2 MVP: singmelody only
+models = ["singmelody", "game_large"]   # both run on openvpi/GAME code (docs/adr/0002); phase 2 MVP: singmelody only
 vote_pitch_tol_semitones = 0.5
 tie_break = "singmelody"
+singmelody_t0 = 0.0             # placeholder; single-step t unknown, sweep on dev before tuning the vote
 
 [s06]
 beat_checkpoint = "final0"

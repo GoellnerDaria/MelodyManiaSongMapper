@@ -1,4 +1,4 @@
-"""s04 notes (env: notes). SingMelody notes per word + GAME align (game env subprocess), vote with s05 f0 -> 04_notes.json.
+"""s04 notes (env: notes). SingMelody + GAME-1.0-large notes per word via openvpi/GAME `infer.py align` (docs/adr/0002), vote with s05 f0 -> 04_notes.json.
 
 Spec: CLAUDE.md "Stage specs" / "Charting rules". Not implemented yet (roadmap phase 2).
 """
