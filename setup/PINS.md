@@ -7,8 +7,28 @@ Upstream repo commits and checkpoint SHA-256s actually installed (filled in phas
 | Repo | URL | Commit | Date |
 | --- | --- | --- | --- |
 | UltraSinger (baseline, tag v0.0.13; date = commit date) | https://github.com/rakuri255/UltraSinger | 8317001c28592f0cb7e062f129da0c8c6c0df2d0 | 2026-12-02 |
+| MSST (env sep, tag v1.0.24) | https://github.com/ZFTurbo/Music-Source-Separation-Training | 1ad1194b6f99aa367087e2ea9102d304cc46517b | 2026-11-29 |
 
-## Checkpoints ($VM_MODELS)
+### Local patches
+
+| Repo | Patch | What |
+| --- | --- | --- |
+| MSST | `setup/patches/msst-hyperace.patch` (`git apply` by `setup/sep.sh`) | adds model type `bs_roformer_hyperace` to `utils/settings.py` → `get_model_from_config` |
+| MSST | copy of `$VM_MODELS/sep/hyperace_v2_voc/bs_roformer.py` → `models/bs_roformer/bs_roformer_hyperace.py` | HyperACE's own BS-RoFormer variant (SegmModel/HyperACE blocks), pinned by the Downloads row below |
+
+## Downloads (setup/download_models.sh)
+
+`setup/download_models.sh` reads this table: it fetches each file from the HF repo at the given
+revision into `$VM_MODELS/<Target>` and checks its SHA-256 on every run (present files are not
+fetched again; a mismatch fails). Add one row per file; keep the column order.
+
+| Model | HF repo | Revision | File | Target | SHA-256 | License |
+| --- | --- | --- | --- | --- | --- | --- |
+| HyperACE v2 vocals | pcunwa/BS-Roformer-HyperACE | 5b1f8283125d5e4a3614d0e3635a636e09c84059 | `v2_voc/bs_roformer_voc_hyperacev2.ckpt` | `sep/hyperace_v2_voc/bs_roformer_voc_hyperacev2.ckpt` | 54cf516f621f2f460bf660ed137e244b8931bf7a2ce85ddceecff816dbc4d668 | none stated (no license on the model card; personal use) |
+| HyperACE v2 vocals | pcunwa/BS-Roformer-HyperACE | 5b1f8283125d5e4a3614d0e3635a636e09c84059 | `v2_voc/config.yaml` | `sep/hyperace_v2_voc/config.yaml` | 033e57abee226a480ef410e0631b9fe00e8b7bc9a3bb5fe55659d0b43a238701 | none stated |
+| HyperACE v2 vocals | pcunwa/BS-Roformer-HyperACE | 5b1f8283125d5e4a3614d0e3635a636e09c84059 | `v2_voc/bs_roformer.py` | `sep/hyperace_v2_voc/bs_roformer.py` | 48571e20d70ea8f245cffc6afbfa279f62042e7ba16fbaa3fe43dd2cbc25e1db | none stated |
+
+## Other checkpoints ($VM_MODELS, not fetched by download_models.sh)
 
 | Stage | File | SHA-256 |
 | --- | --- | --- |

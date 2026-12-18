@@ -1,0 +1,16 @@
+diff --git a/utils/settings.py b/utils/settings.py
+index 180fa35..5e818e8 100644
+--- a/utils/settings.py
++++ b/utils/settings.py
+@@ -374,6 +374,11 @@ def get_model_from_config(model_type: str, config_path: str) -> Tuple[nn.Module,
+     elif model_type == 'bs_conformer':
+         from models.bs_roformer import BSConformer
+         model = BSConformer(**dict(config.model))
++    elif model_type == 'bs_roformer_hyperace':
++        # Voice Mapper patch: HyperACE's own bs_roformer.py (pcunwa/BS-Roformer-HyperACE v2_voc/),
++        # copied to models/bs_roformer/bs_roformer_hyperace.py by setup/sep.sh.
++        from models.bs_roformer.bs_roformer_hyperace import BSRoformer
++        model = BSRoformer(**dict(config.model))
+     elif model_type == 'bs_roformer_experimental':
+         from models.bs_roformer.bs_roformer_experimental import BSRoformer
+         model = BSRoformer(**dict(config.model))

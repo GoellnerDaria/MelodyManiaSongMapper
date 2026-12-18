@@ -1,0 +1,10 @@
+# VRAM and runtime per model
+
+Written by the smoke tests (`setup/smoke/<env>.py`) on `eval/fixtures/short.wav`, one row per model;
+a rerun replaces the row. Peaks and runtime cover model build, checkpoint load and inference. *torch peak* = `torch.cuda.max_memory_allocated()`; *nvidia-smi peak* =
+the highest `used_memory` of the smoke process sampled every 50 ms (includes the CUDA context and
+the caching allocator's reserve; onnxruntime models only show up here).
+
+| Env | Model | torch peak MiB | nvidia-smi peak MiB | runtime s | audio s | date |
+| --- | --- | --- | --- | --- | --- | --- |
+| sep | HyperACE v2 vocals | 2400 | 3674 | 3.9 | 20.0 | 2026-12-18 |

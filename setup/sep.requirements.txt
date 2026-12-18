@@ -1,0 +1,16 @@
+# env sep (s01, MSST inference only): exact pins for what MSST's inference path imports.
+# torch/torchaudio come from the cu128 index in setup/sep.sh. Full installed set: sep.freeze.txt.
+# MSST's own requirements.txt pins beartype, rotary_embedding_torch, einops, omegaconf (kept here).
+beartype==0.14.1
+einops==0.8.1
+librosa==0.11.0
+matplotlib==3.11.2
+ml-collections==1.1.0
+numpy==2.4.6
+omegaconf==2.2.3
+packaging==26.4
+pyyaml==6.0.5
+rotary-embedding-torch==0.3.5
+scipy==1.17.1
+soundfile==0.14.0
+tqdm==4.70.2

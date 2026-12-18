@@ -18,6 +18,12 @@ def models_dir() -> Path:
     return Path(os.environ.get("VM_MODELS", "~/vm-models")).expanduser()
 
 
+def model_env() -> dict[str, str]:
+    """Cache variables every stage subprocess gets (same as setup/common.sh)."""
+    m = models_dir()
+    return {"VM_MODELS": str(m), "HF_HOME": str(m / "hf"), "TORCH_HOME": str(m / "torch")}
+
+
 @dataclass(frozen=True)
 class Stage:
     id: str          # "s03"

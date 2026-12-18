@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,7 @@ from pathlib import Path
 from vm.config import load_envs
 from vm.jsonio import read_json, write_json
 from vm.log import get_logger
-from vm.paths import BY_ID, STAGE_IDS, STAGES, WORK_ROOT, Stage, file_key, resolve_outputs
+from vm.paths import BY_ID, STAGE_IDS, STAGES, WORK_ROOT, Stage, file_key, model_env, resolve_outputs
 
 log = get_logger("vm")
 
@@ -49,7 +50,7 @@ def run_one(stage: Stage, work: Path, envs: dict, args, extra: list[str] | None 
         cmd.append("--force")
     cmd += extra or []
     log.info("%s %s: %s", stage.id, stage.name, " ".join(cmd))
-    rc = subprocess.run(cmd).returncode
+    rc = subprocess.run(cmd, env={**os.environ, **model_env()}).returncode
     # The orchestrator trusts outputs, not logs or exit codes alone.
     missing = [p.name for p in resolve_outputs(stage, work) if not p.exists()]
     if rc != 0 or missing:
