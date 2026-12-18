@@ -3,7 +3,7 @@
 | Phase | Goal | State |
 | --- | --- | --- |
 | 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
-| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals) smoke passes 2026-12-18 |
+| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble) smoke passes 2026-12-18 |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
 | 4 | Charting rules + threshold tuning | – |
@@ -129,8 +129,13 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   `work/_smoke/`, VRAM row upsert, torch + nvidia-smi peak). `setup/sep.sh` builds `envs/sep`
   (Python 3.11, torch 2.8.0+cu128, MSST v1.0.24 + HyperACE patch) from scratch and its smoke test
   writes `work/_smoke/01_vocals_hyperace_v2_voc.wav`. HyperACE v2 vocals on the 20 s clip: torch
-  peak 2.4 GB, nvidia-smi 3.7 GB, 3.9–5.2 s incl. model load (`setup/VRAM.md`). Vocal models still
-  open: deux, karaoke, dereverb (later tickets).
+  peak 2.4 GB, nvidia-smi 3.6–3.7 GB, 3.9–5.2 s incl. model load (`setup/VRAM.md`).
+- **2026-12-18, #3:** becruily deux (Mel-Band RoFormer, `config.yaml`, not the training config;
+  reason in PINS.md) joins the sep smoke test, which now runs every model in `config.toml` [s01]
+  `vocal_models`, keeps `01_vocals_<model>.wav` per model and writes their average as
+  `work/_smoke/01_vocals.wav` (`setup/smoke/vocal_ensemble.py`). deux: torch peak 2.1 GB,
+  nvidia-smi 2.5 GB, 3.5 s. On the clip the two vocal stems correlate at 0.988 with zero lag.
+  Vocal models still open: karaoke, dereverb (later tickets).
 
 ## Machine notes (2026-12-11)
 

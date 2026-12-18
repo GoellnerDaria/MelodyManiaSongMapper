@@ -7,4 +7,5 @@ the caching allocator's reserve; onnxruntime models only show up here).
 
 | Env | Model | torch peak MiB | nvidia-smi peak MiB | runtime s | audio s | date |
 | --- | --- | --- | --- | --- | --- | --- |
-| sep | HyperACE v2 vocals | 2400 | 3674 | 3.9 | 20.0 | 2026-12-18 |
+| sep | HyperACE v2 vocals | 2400 | 3612 | 4.2 | 20.0 | 2026-12-18 |
+| sep | becruily deux | 2096 | 2500 | 3.4 | 20.0 | 2026-12-18 |
