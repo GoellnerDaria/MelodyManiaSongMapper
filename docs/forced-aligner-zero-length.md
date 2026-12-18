@@ -1,6 +1,6 @@
 # Qwen3-ForcedAligner: zero-length Words on singing
 
-Found 2026-12-18 while building the asr env (#6). Investigation and real fix: GitHub issue #11.
+Found 2026-12-18 while building the asr env (#6); full-song test run below. Investigation and real fix: GitHub issue #11.
 
 ## Behavior
 
@@ -93,6 +93,58 @@ Worth checking by ear: "compete" (raw 10.80–11.92 looks plausible, the fix col
 | 22 | was | 15.60 | 15.68 | 15.60 | 15.68 |  |
 | 23 | someone | 15.68 | 15.68 | 15.68 | 15.68 | model: start and end in the same 80 ms bin |
 | 24 | else | 13.76 | 15.68 | 15.68 | 15.68 | fix: out-of-order value snapped to a neighbour |
+
+## Full songs (test run 2026-12-18)
+
+Two dev References, full length: KPop Demon Hunters (Huntr/x) – What It Sounds Like (250 s) and
+Coldplay – Viva la vida (242 s). Chain: the sep smoke code (vocal ensemble, karaoke, dereverb) on the
+whole song, Qwen3-ASR on the Lead and Qwen3-ForcedAligner on the Dry lead per chunk (qwen-asr's
+`split_audio_into_chunks`, low-energy cut), then `spread_collapsed`. Each Word was matched to the
+Reference chart's words (`vm.ultrastar.words`, difflib on normalized text) to measure the start
+error. Ad-hoc scripts, not in the repo; outputs in `work/_test/<ref id>/` (gitignored).
+
+### Chunks of ~175 s (the aligner's 180 s limit, qwen-asr's default split)
+
+| | What It Sounds Like | Viva la vida |
+| --- | --- | --- |
+| Zero-length Words, Dry lead | **309 / 419 (74 %)** | **105 / 284 (37 %)** |
+| Zero-length Words, Lead | 317 / 419 | 84 / 284 |
+| … of those (Dry lead): same 80 ms class / out of order, snapped | 111 / 198 | 9 / 96 |
+| Raw model times going backwards | 231 / 837 | 161 / 567 |
+| Start error, Words with a span (median, within 300 ms) | 13.9 s, 23 % | 258 ms, 54 % |
+| Start error, zero-length Words before → after the respan (median) | 18.2 s → 16.9 s | 15.7 s → 13.1 s |
+| Longest respanned Word | 2.6 s | 24.6 s |
+
+- **The zero-length Words are a symptom: on long audio the aligner loses track of time.** The first
+  ~20 s align within about 100 ms on both songs. After that the aligner's times fall further and
+  further behind the Reference (What It Sounds Like: 24 s instead of 40 s, then 102 s instead of
+  146 s) and then stick: 66 Words all at 102.24 s, 104 Words at ~194 s, which the Reference spreads
+  over 70 s. Raw times reach 194 s inside a 175 s chunk.
+- **Where:** Viva la vida builds up toward the end of chunk 0 (150–180 s: 53 of 80 Words zero-length).
+  What It Sounds Like collapses through most of chunk 0 and almost all of chunk 1 (180–210 s: 106 of
+  108).
+- **The Dry lead is not always better:** on Viva la vida the Lead had fewer zero-length Words (84 vs.
+  105), unlike the smoke clip.
+- **The respan** gives every Word start < end with no overlaps (0 `word_problems` on both songs), but
+  cannot fix times that are already wrong, and a respanned Word next to a pause takes the whole pause.
+
+### Chunks of 30 s (ASR and aligner per chunk)
+
+| | What It Sounds Like | Viva la vida |
+| --- | --- | --- |
+| Zero-length Words, Dry lead | 137 / 425 (32 %) | **22 / 288 (8 %)** |
+| Start error, Words with a span (median, within 300 ms) | 72 ms, 79 % | 103 ms, 95 % |
+| Start error, zero-length Words before → after the respan (median, within 300 ms) | 519 → 520 ms, 36 → 37 % | 91 → 245 ms, 80 → 55 % |
+| Start error, all Words after the respan (median, within 300 ms) | 127 ms, **66 %** | 104 ms, **92 %** |
+| Longest run of zero-length Words | 9 | 2 |
+
+For comparison, the UltraSinger baseline gets 64 % of words within 300 ms on the dev split
+(`docs/STATUS.md`). With 30 s chunks the zero-length Words are scattered, in short runs, and mostly
+within ~0.5 s of the right place. There the respan can make them **worse** (Viva la vida: 91 → 245 ms
+median): it starts a run at the previous Word's end, which is often later than where the aligner put
+it. Caveat: the ASR text changes with the chunk length too (Reference words matched: 83 → 89 % and
+70 → 91 %), so better text may explain part of the gain. Chunk length is the biggest lever found so
+far: try shorter windows, ideally seeded by lyric line times as the s03 spec plans.
 
 ## Status
 
