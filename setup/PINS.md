@@ -29,12 +29,20 @@ fetched again; a mismatch fails). Add one row per file; keep the column order.
 | HyperACE v2 vocals | pcunwa/BS-Roformer-HyperACE | 5b1f8283125d5e4a3614d0e3635a636e09c84059 | `v2_voc/bs_roformer.py` | `sep/hyperace_v2_voc/bs_roformer.py` | 48571e20d70ea8f245cffc6afbfa279f62042e7ba16fbaa3fe43dd2cbc25e1db | none stated |
 | becruily deux | becruily/mel-band-roformer-deux | 40817a605358ef4ddd99eb49aa6578f35f94080c | `becruily_deux.ckpt` | `sep/becruily_deux/becruily_deux.ckpt` | 10255c02295bf3e3865d4ee50ff752d7b19b124ed5fd93b147babc4333eda3aa | CC-BY-NC-4.0 |
 | becruily deux | becruily/mel-band-roformer-deux | 40817a605358ef4ddd99eb49aa6578f35f94080c | `config.yaml` | `sep/becruily_deux/config.yaml` | 638cc7c67495a8c19bc6b3347ec350e203b3bfa869dc2e4d369a1ed1a3a7304d | CC-BY-NC-4.0 |
+| becruily karaoke | becruily/bs-roformer-karaoke | a1acef3592c43eb91bcc433adc393c911a947414 | `bs_roformer_karaoke_frazer_becruily.ckpt` | `sep/karaoke/bs_roformer_karaoke_frazer_becruily.ckpt` | eb90ee24c1154d83fbcfd27e96182f19e061557cc6e4746953125e08c29389f9 | none stated (no license on the model card; personal use) |
+| becruily karaoke | becruily/bs-roformer-karaoke | a1acef3592c43eb91bcc433adc393c911a947414 | `config.yaml` | `sep/karaoke/config.yaml` | 1d3b58b473025183d0d3c91e7a444cb5f1418d9f34e8f46b8d2fb10d2cc8ab34 | none stated |
 
 becruily deux ships two configs with the same `model:` block (so the same network): `config.yaml`
 (inference only, uploaded 2025-10-15) and `config_deux_becruily.yaml` (the training config: optimizer,
 loss and `dim_t` fields, plus a `!!python/tuple` tag that only `yaml.FullLoader` accepts). We use
 `config.yaml`: it carries nothing MSST inference ignores and loads with any YAML loader. Its stem
 names are `Vocals` / `Instrumental` (capitalised).
+
+becruily karaoke ships `config.yaml` and `config_karaoke_frazer_becruily.yaml`; both are the same
+blob (git oid a0170aea), so only `config.yaml` is fetched. It names the stems `Vocals` /
+`Instrumental` with `target_instrument: Vocals`, so MSST's demix returns only `Vocals`: that is the
+Lead, and the Backing is the Vocal stem minus the Lead. Its `!!python/tuple` tags load through MSST's
+`yaml.FullLoader`. The model card states no license (the README has tags only).
 
 ## Other checkpoints ($VM_MODELS, not fetched by download_models.sh)
 

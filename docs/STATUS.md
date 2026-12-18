@@ -3,7 +3,7 @@
 | Phase | Goal | State |
 | --- | --- | --- |
 | 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
-| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble) smoke passes 2026-12-18 |
+| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split) smoke passes 2026-12-18 |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
 | 4 | Charting rules + threshold tuning | – |
@@ -135,7 +135,13 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   `vocal_models`, keeps `01_vocals_<model>.wav` per model and writes their average as
   `work/_smoke/01_vocals.wav` (`setup/smoke/vocal_ensemble.py`). deux: torch peak 2.1 GB,
   nvidia-smi 2.5 GB, 3.5 s. On the clip the two vocal stems correlate at 0.988 with zero lag.
-  Vocal models still open: karaoke, dereverb (later tickets).
+- **2026-12-18, #4:** becruily karaoke (BS-RoFormer, `becruily/bs-roformer-karaoke` @ a1acef35,
+  no license stated) splits `work/_smoke/01_vocals.wav` into `01_lead.wav` (its `Vocals` output) and
+  `01_backing.wav` (Vocal stem − Lead; `setup/smoke/karaoke_split.py`, unit-tested). Torch peak
+  2.1 GB, nvidia-smi 3.3 GB, 1.6 s. On the clip the Lead holds **0.899 of the Vocal stem's energy**
+  (RMS ratio 0.948; `work/_smoke/01_karaoke.json`), above `lead_energy_warn` 0.5. The share is
+  energy (RMS ratio squared), as the s01 spec says "50 % of vocal energy".
+  Vocal models still open: dereverb (later ticket).
 
 ## Machine notes (2026-12-11)
 

@@ -9,7 +9,7 @@ vocal_models = ["hyperace_v2_voc", "becruily_deux"]   # phase 2 MVP: first one o
 overlap = 2
 instrumental = "mix_minus_vocals"                     # or "deux_stem" (A/B on dev)
 dereverb = true
-lead_energy_warn = 0.5                                 # lead RMS share of vocals below this -> warn
+lead_energy_warn = 0.5                                 # lead energy share of vocals below this -> warn
 
 [s02]
 lrclib_duration_tolerance_s = 2
