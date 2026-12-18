@@ -14,3 +14,5 @@ the caching allocator's reserve; onnxruntime models only show up here).
 | misc | RMVPE (onnxruntime CUDA) | 0 | 776 | 0.8 | 20.0 | 2026-12-18 |
 | misc | PESTO | 367 | 766 | 0.3 | 20.0 | 2026-12-18 |
 | misc | Beat This! final0 | 166 | 482 | 0.6 | 20.0 | 2026-12-18 |
+| asr | Qwen3-ASR-1.7B | 4481 | 4824 | 1.9 | 20.0 | 2026-12-18 |
+| asr | Qwen3-ForcedAligner-0.6B | 1917 | 3602 | 0.7 | 20.0 | 2026-12-18 |

@@ -3,7 +3,7 @@
 | Phase | Goal | State |
 | --- | --- | --- |
 | 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
-| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split, dereverb) and misc (RMVPE, PESTO, Beat This!) smoke pass 2026-12-18 |
+| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split, dereverb), asr (Qwen3-ASR + ForcedAligner) and misc (RMVPE, PESTO, Beat This!) smoke pass 2026-12-18. **Blocked by #11** (aligner zero-length Words) for all further work |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
 | 4 | Charting rules + threshold tuning | – |
@@ -161,6 +161,20 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   PESTO and Beat This! nvidia-smi peaks include the process's CUDA context and whatever onnxruntime
   still holds after RMVPE (they run in one process). The RMVPE model card's "bin 0 = 32.70 Hz" is
   wrong: RVC's mapping gives 31.70 Hz (PINS.md).
+- **2026-12-18, #6:** `setup/asr.sh` builds `envs/asr` (Python 3.12, torch 2.8.0+cu128, qwen-asr
+  0.0.6 with transformers 4.57.6, syncedlyrics 1.0.1, jiwer 4.0.0; torch SDPA, no flash-attn). Both
+  models are fetched by `download_models.sh` at pinned revisions into `$VM_MODELS/hf/Qwen/`. Its smoke
+  test (`setup/smoke/asr.py`, helpers in `asr_checks.py`, unit-tested) runs Qwen3-ASR-1.7B (bf16) on
+  `work/_smoke/01_lead.wav` → `02_asr.json` (smoke-only): English, "Give me reasons we should be
+  complete. You should be with him. I can't compete. You looked at me like I was someone else."
+  Torch peak 4481 MiB, nvidia-smi 4824 MiB, 1.8–2.2 s. Qwen3-ForcedAligner-0.6B (bf16) aligns that
+  text to the **Dry lead** (decided 2026-12-18 on the smoke clip: 8 instead of 17 of 24 zero-length Words on the Lead; provisional, not scored on dev)
+  → `03_words.json`, the input for the hfa and notes smoke tests: 1917 / 3596 MiB, 0.7 s. ASR is
+  ~2 s per 20 s of audio, so flash-attn is not added for now.
+  **The aligner gives zero-length Words on singing** (80 ms classes + the package's `fix_timestamp`;
+  `docs/forced-aligner-zero-length.md`). 8 of 24 get a span from `spread_collapsed`, a **provisional
+  respan, not a final solution**; the investigation and the real fix are issue **#11, which blocks
+  all further work** (#1, #8, #9, #10). New `config.toml` [eval] `fixture_language = "English"`.
 
 ## Machine notes (2026-12-11)
 

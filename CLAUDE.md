@@ -98,7 +98,7 @@ Each spec lists the steps, the outputs, and the checks that should raise a warni
 
 ### s03 – Alignment
 
-1. **Words (asr env):** Qwen3-ForcedAligner on `01_lead.wav`, per line or per ≤ 4-minute window, seeded by LRCLIB/word times. Output `03_words.json`.
+1. **Words (asr env):** Qwen3-ForcedAligner on `01_lead_dry.wav`, per line or per ≤ 4-minute window, seeded by LRCLIB/word times. Output `03_words.json`. The Dry lead instead of `01_lead.wav` is provisional (decided 2026-12-18 on the smoke clip only: 8 instead of 17 of 24 zero-length Words; not yet scored on dev). The aligner gives zero-length Words on singing; until issue #11 settles the method, they get a span by a **provisional respan, not a final solution** (`docs/forced-aligner-zero-length.md`).
 2. **Phonemes (hfa env):** cut the lead per word (± 80 ms pad), write `.lab` from G2P, run HubertFA; constrain phones to the word span. Output phone + breath tiers.
 3. Write `03_alignment.TextGrid` with tiers `words`, `phones`, `breaths` (praatio).
 4. Checks: words shorter than 40 ms or longer than 8 s, or gaps where RMVPE shows strong voicing but no word → warning.
