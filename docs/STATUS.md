@@ -3,7 +3,7 @@
 | Phase | Goal | State |
 | --- | --- | --- |
 | 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
-| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split, dereverb) smoke passes 2026-12-18 |
+| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split, dereverb) and misc (RMVPE, PESTO, Beat This!) smoke pass 2026-12-18 |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
 | 4 | Charting rules + threshold tuning | – |
@@ -146,6 +146,21 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   `01_lead_dry.wav` (its `noreverb` output; same length and rate as the Lead, not silent). Torch peak
   1.3 GB, nvidia-smi 2.1 GB, 2.0 s. On the clip the Dry lead holds **0.735 of the Lead's energy**
   (RMS ratio 0.857; `work/_smoke/01_dereverb.json`). All four sep models are in; sep is done.
+- **2026-12-18, #7:** `setup/misc.sh` builds `envs/misc` (Python 3.11, torch 2.8.0+cu128,
+  onnxruntime-gpu 1.26.0: the last CUDA 12 build, running on torch's cu12 libraries; beat-this 1.1.0,
+  pesto-pitch 2.0.1, librosa, soundfile, scipy, praatio, mutagen, pyphen; no eng-syl). Its smoke test
+  (`setup/smoke/misc.py`, helpers in `misc_checks.py`, unit-tested) runs RMVPE ONNX (fails unless the
+  session is on `CUDAExecutionProvider`) and PESTO on `work/_smoke/01_lead_dry.wav` at 10 ms →
+  `05_f0.npz`, and Beat This! final0 (`dbn=False`) on the clip → `06_pulses.json` (smoke-only; the
+  s06 output stays `06_beats.json`); it fails if the Beat This! checkpoint hash differs from PINS.md. On the clip:
+  RMVPE 57.4 % voiced (median 291 Hz), PESTO 57.7 % (294 Hz); voicing agrees on 97.3 % of frames and
+  98.9 % of frames voiced in both are within 50 cents. 30 Pulses, 8 Downbeats, Tempo 89.04 BPM, fit
+  residual 8.7 ms. New `config.toml` [s05] `rmvpe_voicing = 0.35` (Scicom-intl's PTDB-TUG pick; RVC
+  uses 0.03) and `pesto_voicing = 0.12`, both provisional until tuned on dev. RMVPE: nvidia-smi peak
+  776 MiB (torch sees 0), 0.6 s; PESTO 367 / 766 MiB, 0.5 s; Beat This! 166 / 482 MiB, 0.6 s. The
+  PESTO and Beat This! nvidia-smi peaks include the process's CUDA context and whatever onnxruntime
+  still holds after RMVPE (they run in one process). The RMVPE model card's "bin 0 = 32.70 Hz" is
+  wrong: RVC's mapping gives 31.70 Hz (PINS.md).
 
 ## Machine notes (2026-12-11)
 

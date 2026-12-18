@@ -26,6 +26,8 @@ max_word_s = 8
 hop_ms = 10
 agree_cents = 50
 octave_tol_semitones = 0.5
+rmvpe_voicing = 0.35              # peak salience above this = voiced (Scicom-intl's PTDB-TUG pick; RVC uses 0.03); provisional, tune on dev
+pesto_voicing = 0.12              # PESTO confidence above this = voiced (Scicom-intl's pick); provisional, tune on dev
 
 [s04]
 models = ["singmelody", "game_large"]   # both run on openvpi/GAME code (docs/adr/0002); phase 2 MVP: singmelody only

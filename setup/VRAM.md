@@ -11,3 +11,6 @@ the caching allocator's reserve; onnxruntime models only show up here).
 | sep | becruily deux | 2096 | 2500 | 3.5 | 20.0 | 2026-12-18 |
 | sep | becruily karaoke | 2148 | 3332 | 1.6 | 20.0 | 2026-12-18 |
 | sep | DeReverb BS-RoFormer | 1291 | 2070 | 2.0 | 20.0 | 2026-12-18 |
+| misc | RMVPE (onnxruntime CUDA) | 0 | 776 | 0.8 | 20.0 | 2026-12-18 |
+| misc | PESTO | 367 | 766 | 0.3 | 20.0 | 2026-12-18 |
+| misc | Beat This! final0 | 166 | 482 | 0.6 | 20.0 | 2026-12-18 |
