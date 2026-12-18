@@ -31,6 +31,8 @@ fetched again; a mismatch fails). Add one row per file; keep the column order.
 | becruily deux | becruily/mel-band-roformer-deux | 40817a605358ef4ddd99eb49aa6578f35f94080c | `config.yaml` | `sep/becruily_deux/config.yaml` | 638cc7c67495a8c19bc6b3347ec350e203b3bfa869dc2e4d369a1ed1a3a7304d | CC-BY-NC-4.0 |
 | becruily karaoke | becruily/bs-roformer-karaoke | a1acef3592c43eb91bcc433adc393c911a947414 | `bs_roformer_karaoke_frazer_becruily.ckpt` | `sep/karaoke/bs_roformer_karaoke_frazer_becruily.ckpt` | eb90ee24c1154d83fbcfd27e96182f19e061557cc6e4746953125e08c29389f9 | none stated (no license on the model card; personal use) |
 | becruily karaoke | becruily/bs-roformer-karaoke | a1acef3592c43eb91bcc433adc393c911a947414 | `config.yaml` | `sep/karaoke/config.yaml` | 1d3b58b473025183d0d3c91e7a444cb5f1418d9f34e8f46b8d2fb10d2cc8ab34 | none stated |
+| DeReverb BS-RoFormer | anvuew/dereverb_bs_roformer | bd5c6b55a429b4b74ce85fe5dcb690cfe36d91ec | `dereverb_bs_roformer_anvuew_sdr_22.5050.ckpt` | `sep/dereverb/dereverb_bs_roformer_anvuew_sdr_22.5050.ckpt` | b4dfa4c4aa251c0afc303e5d512d904a1c2255e51d8d0dbfbddb18d740563d42 | GPL-3.0 |
+| DeReverb BS-RoFormer | anvuew/dereverb_bs_roformer | bd5c6b55a429b4b74ce85fe5dcb690cfe36d91ec | `config.yaml` | `sep/dereverb/config.yaml` | 5022524393c946974ec160df81b82299cd0055fb1f1b51058cb251098d9a01b7 | GPL-3.0 |
 
 becruily deux ships two configs with the same `model:` block (so the same network): `config.yaml`
 (inference only, uploaded 2025-10-15) and `config_deux_becruily.yaml` (the training config: optimizer,
@@ -43,6 +45,12 @@ blob (git oid a0170aea), so only `config.yaml` is fetched. It names the stems `V
 `Instrumental` with `target_instrument: Vocals`, so MSST's demix returns only `Vocals`: that is the
 Lead, and the Backing is the Vocal stem minus the Lead. Its `!!python/tuple` tags load through MSST's
 `yaml.FullLoader`. The model card states no license (the README has tags only).
+
+DeReverb BS-RoFormer comes from `anvuew/dereverb_bs_roformer` (the guide's `anvuew/deverb_bs_roformer`
+repo name is wrong); its model card states GPL-3.0. Only the current top-level checkpoint and its
+`config.yaml` are fetched (`archive/` holds two older `deverb_*` variants). The config's stems are
+`noreverb` / `reverb` with `target_instrument: noreverb`, so MSST's demix returns only `noreverb`:
+that is the Dry lead. Model type `bs_roformer`, 44.1 kHz stereo; `!!python/tuple` tags as karaoke.
 
 ## Other checkpoints ($VM_MODELS, not fetched by download_models.sh)
 

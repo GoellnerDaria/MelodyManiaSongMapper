@@ -3,7 +3,7 @@
 | Phase | Goal | State |
 | --- | --- | --- |
 | 0 | Repo skeleton, orchestrator, eval harness, baselines | **gate met 2026-12-17**: UltraSinger scored on dev and test (once); Melody Mania subset optional, open |
-| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split) smoke passes 2026-12-18 |
+| 1 | Five envs + all checkpoints (gate: all five smoke tests pass) | in progress: sep (HyperACE v2 vocals + becruily deux ensemble, becruily karaoke split, dereverb) smoke passes 2026-12-18 |
 | 2 | End-to-end MVP | – |
 | 3 | Voting, octave fixes, grid fit | – |
 | 4 | Charting rules + threshold tuning | – |
@@ -141,7 +141,11 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   2.1 GB, nvidia-smi 3.3 GB, 1.6 s. On the clip the Lead holds **0.899 of the Vocal stem's energy**
   (RMS ratio 0.948; `work/_smoke/01_karaoke.json`), above `lead_energy_warn` 0.5. The share is
   energy (RMS ratio squared), as the s01 spec says "50 % of vocal energy".
-  Vocal models still open: dereverb (later ticket).
+- **2026-12-18, #5:** DeReverb BS-RoFormer (`anvuew/dereverb_bs_roformer` @ bd5c6b55,
+  `dereverb_bs_roformer_anvuew_sdr_22.5050.ckpt`, GPL-3.0) turns `work/_smoke/01_lead.wav` into
+  `01_lead_dry.wav` (its `noreverb` output; same length and rate as the Lead, not silent). Torch peak
+  1.3 GB, nvidia-smi 2.1 GB, 2.0 s. On the clip the Dry lead holds **0.735 of the Lead's energy**
+  (RMS ratio 0.857; `work/_smoke/01_dereverb.json`). All four sep models are in; sep is done.
 
 ## Machine notes (2026-12-11)
 

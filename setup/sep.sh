@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # env sep (s01): uv venv envs/sep, Python 3.11, torch 2.8.0+cu128, MSST at its pinned release with
 # the HyperACE patch, then the smoke test (setup/smoke/sep.py: HyperACE v2 vocals + becruily deux,
-# averaged into the Vocal stem, then the becruily karaoke split into Lead + Backing). Pins: setup/PINS.md.
+# averaged into the Vocal stem, the becruily karaoke split into Lead + Backing, then
+# DeReverb BS-RoFormer: Lead -> Dry lead). Pins: setup/PINS.md.
 # Usage: setup/sep.sh [--skip-install]
 source "$(dirname "$0")/common.sh"
 

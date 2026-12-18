@@ -7,8 +7,10 @@ the stem has the input's length and sample rate and is not silent, keep it as
 waveforms into 01_vocals.wav (the ensemble Vocal stem) and check that too. The karaoke model
 (becruily karaoke) splits that Vocal stem: its `Vocals` output is the Lead (01_lead.wav, must not be
 silent), the Backing is the rest (01_backing.wav, may be silent on a clip without backing vocals).
-The Lead's energy share of the Vocal stem is printed and written to 01_karaoke.json. Exit 1 on any
-failure.
+The Lead's energy share of the Vocal stem is printed and written to 01_karaoke.json. Last, the
+dereverb model (DeReverb BS-RoFormer) turns the Lead into the Dry lead: its `noreverb` output is
+01_lead_dry.wav (input length and rate, must not be silent); its energy share of the Lead goes to
+01_dereverb.json. Exit 1 on any failure.
 """
 from __future__ import annotations
 
@@ -32,7 +34,7 @@ import torch  # noqa: E402
 from vm.models import sha256  # noqa: E402
 from vm.paths import models_dir  # noqa: E402
 from vocal_ensemble import average_stems  # noqa: E402  (setup/smoke/vocal_ensemble.py; MSST has its own ensemble.py)
-from karaoke_split import backing_of, lead_energy_share  # noqa: E402  (setup/smoke/karaoke_split.py)
+from karaoke_split import backing_of, energy_share  # noqa: E402  (setup/smoke/karaoke_split.py)
 from peak import Peak  # noqa: E402  (setup/smoke/peak.py)
 from vm.smoke import SMOKE_DIR, VRAM_DOC, fixture, record_vram  # noqa: E402
 
@@ -66,10 +68,16 @@ MODELS = {m.key: m for m in (
 KARAOKE = SepModel("karaoke", "becruily karaoke", "bs_roformer",
                    _SEP / "karaoke" / "bs_roformer_karaoke_frazer_becruily.ckpt",
                    _SEP / "karaoke" / "config.yaml", "Vocals")
+# target_instrument noreverb: demix returns only the Dry lead (setup/PINS.md)
+DEREVERB = SepModel("dereverb", "DeReverb BS-RoFormer", "bs_roformer",
+                    _SEP / "dereverb" / "dereverb_bs_roformer_anvuew_sdr_22.5050.ckpt",
+                    _SEP / "dereverb" / "config.yaml", "noreverb")
 OUT = SMOKE_DIR / "01_vocals.wav"   # the ensemble Vocal stem
 LEAD = SMOKE_DIR / "01_lead.wav"
 BACKING = SMOKE_DIR / "01_backing.wav"
 KARAOKE_JSON = SMOKE_DIR / "01_karaoke.json"
+LEAD_DRY = SMOKE_DIR / "01_lead_dry.wav"
+DEREVERB_JSON = SMOKE_DIR / "01_dereverb.json"
 MIN_RMS = 1e-4   # -80 dBFS: below this the stem counts as silent
 
 
@@ -79,7 +87,7 @@ def fail(msg: str) -> None:
 
 
 def separate(m: SepModel, audio: np.ndarray, overlap: int) -> np.ndarray:
-    """(channels, samples) at the model rate -> the model's stem m.stem (Vocal stem or Lead), same shape."""
+    """(channels, samples) at the model rate -> the model's stem m.stem (Vocal stem, Lead or Dry lead), same shape."""
     from utils.model_utils import demix
     from utils.settings import get_model_from_config
 
@@ -106,6 +114,13 @@ def to_input_rate(stem: np.ndarray, model_sr: int, info) -> np.ndarray:
     if abs(stem.shape[-1] - info.frames) > 2:   # resampling rounding only
         fail(f"resampled stem has {stem.shape[-1]} frames, input {info.frames}")
     return librosa.util.fix_length(stem, size=info.frames, axis=-1)
+
+
+def to_model_rate(stem: np.ndarray, model_sr: int, info) -> np.ndarray:
+    """Resample a stem at the input's rate to the model rate (for a model fed another stem)."""
+    if info.samplerate == model_sr:
+        return stem
+    return librosa.resample(stem, orig_sr=info.samplerate, target_sr=model_sr)
 
 
 def write_checked(path: Path, stem: np.ndarray, info, may_be_silent: bool = False) -> None:
@@ -155,7 +170,7 @@ def main() -> int:
     if unknown:
         fail(f"config.toml [s01] vocal_models names unknown models {unknown}; known: {sorted(MODELS)}")
     models = [MODELS[k] for k in s01["vocal_models"]]
-    for m in (*models, KARAOKE):
+    for m in (*models, KARAOKE, DEREVERB):
         for p in (m.ckpt, m.config):
             if not p.is_file():
                 fail(f"{p} is missing: run setup/download_models.sh")
@@ -177,12 +192,10 @@ def main() -> int:
 
     # Karaoke split of the Vocal stem (at the input rate) -> Lead + Backing
     sr = model_rate(KARAOKE)
-    vocals_in = vocals if sr == info.samplerate else librosa.resample(
-        vocals, orig_sr=info.samplerate, target_sr=sr)
-    lead, pk = run_model(KARAOKE, vocals_in, sr, overlap, info)
+    lead, pk = run_model(KARAOKE, to_model_rate(vocals, sr, info), sr, overlap, info)
     write_checked(LEAD, lead, info)
     write_checked(BACKING, backing_of(vocals, lead), info, may_be_silent=True)
-    share = lead_energy_share(vocals, lead)
+    share = energy_share(vocals, lead)
     rms_ratio = share ** 0.5
     print(f"Lead energy share of the Vocal stem: {share:.3f} (RMS ratio {rms_ratio:.3f})")
     KARAOKE_JSON.write_text(json.dumps({
@@ -192,8 +205,22 @@ def main() -> int:
         "lead_energy_share": round(share, 4), "lead_rms_ratio": round(rms_ratio, 4),
         "date": date.today().isoformat()}, indent=2) + "\n")
 
+    # Dereverb of the Lead (at the input rate) -> Dry lead
+    sr = model_rate(DEREVERB)
+    dry, pk = run_model(DEREVERB, to_model_rate(lead, sr, info), sr, overlap, info)
+    write_checked(LEAD_DRY, dry, info)
+    dry_share = energy_share(lead, dry)
+    dry_rms_ratio = dry_share ** 0.5
+    print(f"Dry lead energy share of the Lead: {dry_share:.3f} (RMS ratio {dry_rms_ratio:.3f})")
+    DEREVERB_JSON.write_text(json.dumps({
+        "model": DEREVERB.name, "checkpoint": DEREVERB.ckpt.name,
+        "checkpoint_sha256": sha256(DEREVERB.ckpt), "overlap": overlap, "runtime_s": pk.runtime_s,
+        "input": LEAD.name, "output": LEAD_DRY.name,
+        "dry_energy_share": round(dry_share, 4), "dry_rms_ratio": round(dry_rms_ratio, 4),
+        "date": date.today().isoformat()}, indent=2) + "\n")
+
     print(f"OK: sep smoke test passed ({' + '.join(m.name for m in models)} -> {OUT.name}; "
-          f"{KARAOKE.name} -> {LEAD.name} + {BACKING.name})")
+          f"{KARAOKE.name} -> {LEAD.name} + {BACKING.name}; {DEREVERB.name} -> {LEAD_DRY.name})")
     return 0
 
 
