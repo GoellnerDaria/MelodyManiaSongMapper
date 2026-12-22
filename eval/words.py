@@ -115,6 +115,8 @@ SETUP_KEYS = ["song", "input", "window", "decode", "respan"]
 def score_file(path: Path) -> dict:
     """Score one harness word list (eval/align_words.py output); saves <path>.score.json."""
     data = json.loads(path.read_text())
+    if "words" not in data or "song" not in data:
+        raise FileNotFoundError("not a harness word list (no 'song'/'words')")
     truth, lang = truth_for(data["song"])
     m = word_metrics(truth, data["words"], lang)
     setup = {k: data.get(k) for k in SETUP_KEYS}
@@ -149,6 +151,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     rows = []
     for p in args.files:
+        if p.name.endswith(".score.json") or p.name.startswith("asr_"):
+            continue   # the scorer's own output and the ASR cache share the folder
         try:
             rows.append(score_file(p.resolve()))
         except FileNotFoundError as e:

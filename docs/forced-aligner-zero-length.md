@@ -287,6 +287,47 @@ neighbours are wrong, so is the range.
 - **Per-Word confidence:** the peak probability of the chosen class is a usable signal (below 0.1,
   44 % of starts are off by > 1 s); the decode should report it.
 
+## Monotonic decode (#15, 2026-12-22)
+
+`vm/monotonic.py` → `decode` (numpy only; unit tests in `tests/test_monotonic.py`) replaces argmax +
+`fix_timestamp`: the in-order path with the highest total log-prob over the slots, by dynamic
+programming with a running max (O(slots × classes)). Rules: a Word's end ≥ its start +
+max(1, ⌈`[s03] min_word_ms` / 80⌉) classes; the next Word's start ≥ the previous Word's end (touching
+allowed); classes past the window's end are masked. If the Words don't fit into the window at that
+minimum, the minimum shrinks to what fits (0 at worst) instead of failing. Optional `floor` (per-slot
+cost cap). Per-Word `confidence` = the lower probability of its two chosen classes. The harness
+runs it as `--decode monotonic [--floor F]`.
+
+### Scores, 30 s windows (`word_within_300ms`, truth-based)
+
+| Song | Input | argmax + fix | argmax + fix + respan | **monotonic** | median onset error, fix → monotonic | offset MAE, fix → monotonic |
+|---|---|---|---|---|---|---|
+| clip | Dry lead | 0.625 | 0.625 | **0.667** | 153 → 57 ms | 485 → 407 ms |
+| clip | Lead | 0.417 | 0.542 | **0.500** | 560 → 232 ms | 1850 → 623 ms |
+| Viva la vida | Dry lead | 0.837 | 0.824 | **0.858** | 107 → 105 ms | – |
+| Viva la vida | Lead | 0.820 | 0.810 | **0.837** | 103 → 100 ms | – |
+| What It Sounds Like | Dry lead | 0.560 | 0.558 | **0.621** | 125 → 95 ms | – |
+| What It Sounds Like | Lead | 0.582 | 0.573 | **0.678** | 129 → 77 ms | – |
+
+- The monotonic decode beats argmax + `fix_timestamp` everywhere (+2 to +10 points), and beats it with
+  the respan everywhere except the clip's Lead (12 vs. 13 of 24 Words). Zero-length Words: **0** on all
+  songs (by construction; the minimum never had to shrink).
+- Share of matched Words within 300 ms (the 2026-12-18 measure): Viva la vida 0.950 (Dry lead), What
+  It Sounds Like 0.760 (Lead). The old tables had 92 % and 66 % after the respan.
+- **Floor sweep** (log-prob floor −2 / −4 / −6): −2 is much worse everywhere (What It Sounds Like Dry
+  lead 0.621 → 0.414), −4 is within ±0.01 of no floor except the clip (worse), −6 equals no floor. As
+  #14 predicted, confident outliers don't need a cap: **no floor**.
+- **Confidence** (all matched Words of the 6 runs): below 0.02, 41 % within 300 ms and 31 % off by
+  > 1 s; 0.05–0.1: 81 %; 0.1–0.3: 95 %; ≥ 0.3: 100 %. A third of the Words are below 0.05: a cheap
+  flag for s07's low-confidence warning, and the natural trigger for a second opinion (#17).
+- Dry lead vs. Lead stays mixed (Dry better on the clip and Viva la vida, Lead better on What It
+  Sounds Like); re-checked with the windowing in #16.
+
+**Decision on `spread_collapsed`: it shrinks to an edge case.** With the monotonic decode a Word is
+never zero-length unless a window holds more Words than 80 ms classes allow, which no window has
+reached. The respan stays only as a guard for that case and leaves the main path; its removal from
+the smoke test and the "provisional" wording follow in #18 together with the final method.
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair
