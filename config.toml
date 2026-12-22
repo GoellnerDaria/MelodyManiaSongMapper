@@ -60,4 +60,5 @@ creator = "Voice Mapper (auto)"
 [eval]
 fixture_audio = "eval/fixtures/short.wav"   # 20 s clip with singing, supplied by the user; never in git
 fixture_language = "English"                # language Qwen3-ASR must detect on the clip (asr smoke test)
+fixture_words = "eval/fixtures/short_words_hand_mapped.TextGrid"   # hand-labelled Word start/end for the clip (#12); ground truth for the word harness (#13); never in git
 unreliable_gap_delta_ms = 500                 # compare.py marks References whose GAP was moved more than this

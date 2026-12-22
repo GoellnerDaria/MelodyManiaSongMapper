@@ -28,6 +28,8 @@ out/
 *.ogg
 *.m4a
 *.opus
+# Hand labels of the fixture clip stay local like the clip itself (#12)
+eval/fixtures/*.TextGrid
 # A Reference folder holds only chart.txt + meta.json in git; originals live in eval/refs_src/
 eval/refs/*/*
 !eval/refs/*/chart.txt
