@@ -146,6 +146,74 @@ it. Caveat: the ASR text changes with the chunk length too (Reference words matc
 70 → 91 %), so better text may explain part of the gain. Chunk length is the biggest lever found so
 far: try shorter windows, ideally seeded by lyric line times as the s03 spec plans.
 
+## Word harness baseline (#13, 2026-12-22)
+
+The word harness replaces the ad-hoc scripts above; every later #11 ticket is compared with this
+baseline.
+
+```sh
+envs/asr/bin/python eval/align_words.py [--window 30] [--inputs lead dry] [--songs clip <ref id>...]
+uv run python eval/words.py work/_smoke/words/*.json work/_test/*/words/*.json --note "..."
+```
+
+`eval/align_words.py` (asr env) cuts windows on the Lead at low energy (qwen-asr's
+`split_audio_into_chunks`), runs Qwen3-ASR on each Lead window (cached in `words/asr_<w>s.json`, so
+both inputs align the same text) and the aligner on each window of each input. It writes per input
+`<input>_<w>s_<decode>.json` and `..._respan.json` (after `spread_collapsed`) into
+`work/_smoke/words/` (clip) or `work/_test/<ref id>/words/`. The forward pass is one function
+(`timestamp_logits`, a copy of `Qwen3ForcedAligner.align`'s input building that keeps the logits at
+the `<timestamp>` slots); the decode is a separate function (`DECODES`). Regression check: on the clip
+the copy + `argmax_fix` gives exactly the package's `align()` times (Lead and Dry lead, 24/24 Words).
+
+`eval/words.py` (root env) matches Words the way `eval/metrics.py` does (`normalize_words`,
+`_match_words`), saves `<file>.score.json` and appends a row per file to `eval/word_results.csv`.
+Ground truth: the hand labels (`[eval] fixture_words`, #12) for the clip, the Reference chart's Words
+(`vm.ultrastar.words`) for the songs (onsets only; chart note ends are not word ends).
+
+- `word_within_300ms`: share of **truth** Words matched and within 300 ms (as in `eval/run.py`;
+  UltraSinger 0.636 on dev). `matched_within_300ms`: share of **matched** Words within 300 ms (what
+  the 2026-12-18 tables above call "within 300 ms").
+- `truth_matched_share`: share of truth Words matched at all (text effect, not timing).
+- `span_*` / `zero_*`: onset error of matched Words with a span / zero-length Words.
+- Zero-length cause (from the raw slots): `same_class` = raw start and end in the same 80 ms class;
+  `fix_timestamp` = raw span out of order, collapsed by the package's repair.
+
+### Baseline: argmax + `fix_timestamp`, 30 s windows
+
+| Song | Input | respan | matched | within 300 ms (truth) | within 300 ms (matched) | median onset err | zero-length (same class / fix) | median err, span / zero | offset MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| clip | Dry lead | – | 1.00 | 0.625 | 0.625 | 153 ms | 8 / 24 (1 / 7) | 163 / 114 ms | 485 ms |
+| clip | Dry lead | yes | 1.00 | 0.625 | 0.625 | 133 ms | 0 | 133 ms | 420 ms |
+| clip | Lead | – | 1.00 | 0.417 | 0.417 | 560 ms | 17 / 24 (5 / 12) | 18 / 1314 ms | 1850 ms |
+| clip | Lead | yes | 1.00 | 0.542 | 0.542 | 254 ms | 0 | 254 ms | 650 ms |
+| Viva la vida | Dry lead | – | 0.92 | **0.837** | 0.927 | 107 ms | 22 / 287 (3 / 19) | 105 / 189 ms | – |
+| Viva la vida | Dry lead | yes | 0.92 | 0.824 | 0.912 | 108 ms | 0 | 108 ms | – |
+| Viva la vida | Lead | – | 0.92 | 0.820 | 0.908 | 103 ms | 22 / 287 (8 / 14) | 103 / 283 ms | – |
+| Viva la vida | Lead | yes | 0.92 | 0.810 | 0.897 | 105 ms | 0 | 105 ms | – |
+| What It Sounds Like | Dry lead | – | 0.89 | 0.560 | 0.628 | 125 ms | 154 / 426 (27 / 127) | 72 / 566 ms | – |
+| What It Sounds Like | Dry lead | yes | 0.89 | 0.558 | 0.625 | 134 ms | 0 | 134 ms | – |
+| What It Sounds Like | Lead | – | 0.89 | **0.582** | 0.652 | 129 ms | 154 / 426 (45 / 109) | 74 / 490 ms | – |
+| What It Sounds Like | Lead | yes | 0.89 | 0.573 | 0.642 | 147 ms | 0 | 147 ms | – |
+
+- **Reproduction of the 2026-12-18 numbers** ("66 % / 92 % within 300 ms after the respan", Dry lead):
+  those are shares of the *matched* Words. Viva la vida reproduces (0.912 vs. 92 %, 22 zero-length
+  Words both times). What It Sounds Like gives 0.625 vs. 66 % and 154 vs. 137 zero-length Words. The
+  difference is in the windows: the old script cut slightly elsewhere (up to 0.4 s), and Qwen3-ASR
+  then gave different text in 3 of 9 windows. With the old windows and text, the harness gets 133
+  zero-length Words (old run: 137) and 95 % identical times; the rest is the sub-sample position of
+  the cut. **The argmax decode is sensitive to tiny input changes**: a few Words per song flip
+  between zero-length and spanned.
+- **Most zero-length Words come from `fix_timestamp`**, not from the 80 ms classes, at 30 s windows
+  too: 7 of 8 (clip), 19 of 22 (Viva la vida), 127 of 154 (What It Sounds Like) on the Dry lead.
+  The out-of-order slots are the target of the monotonic decode (#14, #15).
+- **The respan does not help on full songs** (−0.2 to −1.4 points within 300 ms, truth-based); it
+  only helps on the clip's Lead, where 17 Words had collapsed. Zero-length Words are less accurate
+  than Words with a span (median 189–566 ms vs. 72–105 ms), but the respan does not move them closer.
+- **Dry lead vs. Lead is not settled**: the Dry lead is clearly better on the clip and slightly better
+  on Viva la vida; the Lead is better on What It Sounds Like. Re-check on more songs (#16).
+- Ground truth caveat: the Reference charts' note onsets are a game chart's timing, not a phonetic
+  word onset; a ~100 ms median error for Words with a span is close to that noise floor.
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair

@@ -1,0 +1,180 @@
+"""Word harness runner (#13), env asr: Qwen3-ASR + Qwen3-ForcedAligner per window -> word lists.
+
+    envs/asr/bin/python eval/align_words.py                        # clip + both _test songs, 30 s
+    envs/asr/bin/python eval/align_words.py --window 175 --inputs dry
+    envs/asr/bin/python eval/align_words.py --songs clip coldplay-viva-la-vida <more dev ref ids>
+    uv run python eval/words.py work/_test/*/words/*.json          # score them (root env)
+
+Songs: "clip" is the smoke clip (work/_smoke, stems from setup/sep.sh); any other id is a Reference
+whose stems are in work/_test/<id>/ (run the sep chain on it first).
+Windows: cut on the Lead at low energy (qwen-asr's split_audio_into_chunks, max --window s); the
+same cut points apply to every input, which all share the timeline of the mix. Text per window:
+Qwen3-ASR on the Lead window (cached in words/asr_<window>s.json, so the inputs share it).
+Each input gives two word lists in <song dir>/words/: <input>_<window>s_<decode>.json and the same
+with "_respan" (setup/smoke/asr_checks.py spread_collapsed, provisional, issue #11).
+
+The aligner call is one function, timestamp_logits(); the decode is a function of its output
+(DECODES), so later #11 tickets can swap the decode or the windowing without touching the rest.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import tomllib
+from datetime import date
+from importlib.metadata import version
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "setup" / "smoke"))
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from qwen_asr import Qwen3ASRModel, Qwen3ForcedAligner  # noqa: E402
+from qwen_asr.inference.utils import normalize_audios, split_audio_into_chunks  # noqa: E402
+
+import asr as smoke  # noqa: E402  (setup/smoke/asr.py: model_pin, read_mono, LOAD_KW, release)
+import asr_checks as ac  # noqa: E402
+
+CLIP = "clip"
+INPUTS = {"lead": "01_lead.wav", "dry": "01_lead_dry.wav"}
+DEFAULT_SONGS = [CLIP, "kpop-demon-hunters-huntr-x-what-it-sounds-like", "coldplay-viva-la-vida"]
+
+
+def song_dir(song: str) -> Path:
+    return ROOT / "work" / ("_smoke" if song == CLIP else f"_test/{song}")
+
+
+# --- aligner ---------------------------------------------------------------------------------
+@torch.inference_mode()
+def timestamp_logits(aligner: Qwen3ForcedAligner, audio: np.ndarray, sr: int, text: str,
+                     language: str) -> tuple[list[str], torch.Tensor]:
+    """The aligner's forward pass for one window (copied from Qwen3ForcedAligner.align).
+
+    Returns (word list, logits [2 * n_words, n_classes] at the <timestamp> slots, on the GPU).
+    Slot 2k is Word k's start, 2k+1 its end; class c means c * timestamp_segment_time ms.
+    """
+    word_list, input_text = aligner.aligner_processor.encode_timestamp(text, language)
+    inputs = aligner.processor(text=[input_text], audio=normalize_audios([(audio, sr)]),
+                               return_tensors="pt", padding=True)
+    inputs = inputs.to(aligner.model.device).to(aligner.model.dtype)
+    logits = aligner.model.thinker(**inputs).logits[0]
+    return word_list, logits[inputs["input_ids"][0] == aligner.timestamp_token_id]
+
+
+def decode_argmax_fix(aligner: Qwen3ForcedAligner, logits: torch.Tensor) -> tuple[np.ndarray, np.ndarray]:
+    """qwen-asr's own decode: argmax per slot, then fix_timestamp. Returns (raw s, decoded s) per slot."""
+    raw_ms = (logits.argmax(dim=-1) * aligner.timestamp_segment_time).cpu().numpy()
+    fixed_ms = np.array(aligner.aligner_processor.fix_timestamp(raw_ms), dtype=float)
+    # align() rounds to ms after fix_timestamp; same here
+    return raw_ms / 1000.0, np.round(fixed_ms / 1000.0, 3)
+
+
+DECODES = {"argmax_fix": decode_argmax_fix}
+
+
+# --- windows + ASR ---------------------------------------------------------------------------
+def windows(lead: np.ndarray, sr: int, window_s: float) -> list[tuple[int, int]]:
+    """(start, end) sample ranges cut at low energy on the Lead."""
+    chunks = split_audio_into_chunks(lead, sr, max_chunk_sec=window_s)
+    starts = [round(off * sr) for _, off in chunks]
+    return list(zip(starts, starts[1:] + [len(lead)]))
+
+
+def transcribe_windows(asr: Qwen3ASRModel, song: str, window_s: float) -> dict:
+    """Qwen3-ASR on each Lead window; cached in <song dir>/words/asr_<window>s.json."""
+    out_dir = song_dir(song) / "words"
+    cache = out_dir / f"asr_{window_s:g}s.json"
+    if cache.is_file():
+        return json.loads(cache.read_text())
+    lead, sr = smoke.read_mono(song_dir(song) / INPUTS["lead"])
+    rows = []
+    for a, b in windows(lead, sr, window_s):
+        r = asr.transcribe((lead[a:b], sr))[0]
+        rows.append({"start": a / sr, "end": b / sr, "language": r.language, "text": r.text.strip()})
+        print(f"  {song} {a / sr:7.2f}-{b / sr:7.2f} s ({r.language}): {r.text.strip()[:70]!r}")
+    data = {"song": song, "input": INPUTS["lead"], "window_s": window_s, "sr": sr, "windows": rows}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return data
+
+
+def align_song(aligner, song: str, inp: str, asr_data: dict, decode: str) -> list[dict]:
+    audio, sr = smoke.read_mono(song_dir(song) / INPUTS[inp])
+    words = []
+    for k, win in enumerate(asr_data["windows"]):
+        if not win["text"] or not win["language"]:
+            continue
+        a, b = round(win["start"] * sr), round(win["end"] * sr)
+        word_list, logits = timestamp_logits(aligner, audio[a:b], sr, win["text"], win["language"])
+        raw, fixed = DECODES[decode](aligner, logits)
+        del logits
+        for i, text in enumerate(word_list):
+            words.append({"text": text, "window": k,
+                          "start": round(float(win["start"] + fixed[2 * i]), 3),
+                          "end": round(float(win["start"] + fixed[2 * i + 1]), 3),
+                          "raw_start": round(float(win["start"] + raw[2 * i]), 3),
+                          "raw_end": round(float(win["start"] + raw[2 * i + 1]), 3)})
+    return words
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--songs", nargs="+", default=DEFAULT_SONGS)
+    ap.add_argument("--inputs", nargs="+", choices=list(INPUTS), default=list(INPUTS))
+    ap.add_argument("--window", type=float, default=30.0, help="max window length, s")
+    ap.add_argument("--decode", choices=list(DECODES), default="argmax_fix")
+    args = ap.parse_args(argv)
+    with open(ROOT / "config.toml", "rb") as f:
+        min_s = float(tomllib.load(f)["s03"]["min_word_ms"]) / 1000.0
+    for song in args.songs:
+        for inp in ["lead", *args.inputs]:
+            if not (song_dir(song) / INPUTS[inp]).is_file():
+                smoke.fail(f"{song_dir(song) / INPUTS[inp]} missing: run the sep chain on {song} first")
+
+    asr_pin, aligner_pin = smoke.model_pin(smoke.ASR_REPO), smoke.model_pin(smoke.ALIGNER_REPO)
+    t0 = time.time()
+    asr = Qwen3ASRModel.from_pretrained(asr_pin["path"], **smoke.LOAD_KW)
+    try:
+        with torch.inference_mode():
+            texts = {s: transcribe_windows(asr, s, args.window) for s in args.songs}
+    finally:
+        del asr
+        smoke.release()
+    print(f"ASR: {time.time() - t0:.1f} s")
+
+    t0 = time.time()
+    aligner = Qwen3ForcedAligner.from_pretrained(aligner_pin["path"], **smoke.LOAD_KW)
+    try:
+        for song in args.songs:
+            duration = texts[song]["windows"][-1]["end"]
+            for inp in args.inputs:
+                t1 = time.time()
+                words = align_song(aligner, song, inp, texts[song], args.decode)
+                runtime = round(time.time() - t1, 2)
+                respanned, n_changed = ac.spread_collapsed(words, min_s=min_s, duration_s=duration)
+                base = {"song": song, "input": INPUTS[inp], "window": f"{args.window:g}s",
+                        "decode": args.decode, "text_from": f"words/asr_{args.window:g}s.json",
+                        "windows": texts[song]["windows"], **aligner_pin,
+                        "qwen_asr": version("qwen-asr"), "dtype": "bfloat16",
+                        "runtime_s": runtime, "date": date.today().isoformat()}
+                stem = song_dir(song) / "words" / f"{inp}_{args.window:g}s_{args.decode}"
+                for path, ws, rs in ((stem.with_suffix(".json"), words, False),
+                                     (stem.parent / f"{stem.name}_respan.json", respanned, True)):
+                    path.write_text(json.dumps({**base, "respan": rs, "words": ws}, indent=1,
+                                               ensure_ascii=False) + "\n")
+                zero = sum(w["end"] <= w["start"] for w in words)
+                print(f"  {song} {inp}: {len(words)} Words, {zero} zero-length, {n_changed} respanned "
+                      f"({runtime} s)")
+    finally:
+        del aligner
+        smoke.release()
+    print(f"Aligner: {time.time() - t0:.1f} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
