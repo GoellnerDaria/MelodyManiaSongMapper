@@ -67,26 +67,30 @@ def timestamp_logits(aligner: Qwen3ForcedAligner, audio: np.ndarray, sr: int, te
     return word_list, logits[inputs["input_ids"][0] == aligner.timestamp_token_id]
 
 
-# A decode: (aligner, slot logits, window length s, options) -> (raw s, decoded s, per-Word
-# confidence or None). Raw = the argmax per slot, kept for the zero-length cause in eval/words.py.
+# A decode: (aligner, slot logits, core (lo, hi) in s from the start of the audio it saw, options)
+# -> (raw s, decoded s, per-Word confidence or None). Decoded times lie inside the core: the window
+# without its padding (#16). Raw = the argmax per slot, kept for the zero-length cause in eval/words.py.
 def _raw_s(aligner, logits) -> np.ndarray:
     return (logits.argmax(dim=-1) * aligner.timestamp_segment_time).cpu().numpy() / 1000.0
 
 
-def decode_argmax_fix(aligner: Qwen3ForcedAligner, logits: torch.Tensor, window_s: float, opts: dict):
-    """qwen-asr's own decode: argmax per slot, then fix_timestamp."""
+def decode_argmax_fix(aligner: Qwen3ForcedAligner, logits: torch.Tensor, core: tuple[float, float],
+                      opts: dict):
+    """qwen-asr's own decode: argmax per slot, then fix_timestamp; clamped to the core."""
     raw = _raw_s(aligner, logits)
     fixed_ms = np.array(aligner.aligner_processor.fix_timestamp(raw * 1000.0), dtype=float)
     # align() rounds to ms after fix_timestamp; same here
-    return raw, np.round(fixed_ms / 1000.0, 3), None
+    return raw, np.clip(np.round(fixed_ms / 1000.0, 3), *core), None
 
 
-def decode_monotonic(aligner: Qwen3ForcedAligner, logits: torch.Tensor, window_s: float, opts: dict):
-    """vm.monotonic.decode over the log-probs (#15): in order, min length, window end masked."""
+def decode_monotonic(aligner: Qwen3ForcedAligner, logits: torch.Tensor, core: tuple[float, float],
+                     opts: dict):
+    """vm.monotonic.decode over the log-probs (#15): in order, min length, only classes in the core."""
     seg_ms = aligner.timestamp_segment_time
     lp = torch.log_softmax(logits.float(), dim=-1).cpu().numpy()
     res = monotonic.decode(lp, min_classes=max(1, math.ceil(opts["min_word_ms"] / seg_ms)),
-                           n_valid=int(window_s * 1000.0 // seg_ms) + 1, floor=opts.get("floor"))
+                           first_valid=math.ceil(core[0] * 1000.0 / seg_ms),
+                           n_valid=int(core[1] * 1000.0 // seg_ms) + 1, floor=opts.get("floor"))
     return _raw_s(aligner, logits), res.classes * seg_ms / 1000.0, res.confidence
 
 
@@ -119,23 +123,28 @@ def transcribe_windows(asr: Qwen3ASRModel, song: str, window_s: float) -> dict:
     return data
 
 
-def align_song(aligner, song: str, inp: str, asr_data: dict, decode: str, opts: dict) -> list[dict]:
+def align_song(aligner, song: str, inp: str, text_data: dict, decode: str, opts: dict,
+               pad_s: float = 0.0) -> list[dict]:
+    """Align each window's text on its audio, padded by pad_s of the neighbouring audio on each side;
+    the decode keeps the times inside the window itself (the padding is cut back off)."""
     audio, sr = smoke.read_mono(song_dir(song) / INPUTS[inp])
     words = []
-    for k, win in enumerate(asr_data["windows"]):
+    for k, win in enumerate(text_data["windows"]):
         if not win["text"] or not win["language"]:
             continue
-        a, b = round(win["start"] * sr), round(win["end"] * sr)
+        a = max(0, round((win["start"] - pad_s) * sr))
+        b = min(len(audio), round((win["end"] + pad_s) * sr))
+        off = a / sr
         word_list, logits = timestamp_logits(aligner, audio[a:b], sr, win["text"], win["language"])
-        raw, fixed, conf = DECODES[decode](aligner, logits, (b - a) / sr, opts)
+        raw, dec, conf = DECODES[decode](aligner, logits, (win["start"] - off, win["end"] - off), opts)
         del logits
         for i, text in enumerate(word_list):
             words.append({"text": text, "window": k,
                           "confidence": None if conf is None else round(conf[i], 4),
-                          "start": round(float(win["start"] + fixed[2 * i]), 3),
-                          "end": round(float(win["start"] + fixed[2 * i + 1]), 3),
-                          "raw_start": round(float(win["start"] + raw[2 * i]), 3),
-                          "raw_end": round(float(win["start"] + raw[2 * i + 1]), 3)})
+                          "start": round(float(off + dec[2 * i]), 3),
+                          "end": round(float(off + dec[2 * i + 1]), 3),
+                          "raw_start": round(float(off + raw[2 * i]), 3),
+                          "raw_end": round(float(off + raw[2 * i + 1]), 3)})
     return words
 
 
@@ -144,6 +153,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--songs", nargs="+", default=DEFAULT_SONGS)
     ap.add_argument("--inputs", nargs="+", choices=list(INPUTS), default=list(INPUTS))
     ap.add_argument("--window", type=float, default=30.0, help="max window length, s")
+    ap.add_argument("--text", choices=["asr", "lines"], default="asr",
+                    help="asr: low-energy windows + Qwen3-ASR text; lines: LRCLIB line windows + "
+                         "lyric text (words/lines_<window>s.json from eval/line_windows.py)")
+    ap.add_argument("--pad", type=float, default=0.0, help="real neighbouring audio per side, s")
     ap.add_argument("--decode", choices=list(DECODES), default="argmax_fix")
     ap.add_argument("--floor", type=float, default=None,
                     help="monotonic decode: per-slot log-prob floor (cost cap); default none")
@@ -158,35 +171,48 @@ def main(argv: list[str] | None = None) -> int:
             if not (song_dir(song) / INPUTS[inp]).is_file():
                 smoke.fail(f"{song_dir(song) / INPUTS[inp]} missing: run the sep chain on {song} first")
 
-    asr_pin, aligner_pin = smoke.model_pin(smoke.ASR_REPO), smoke.model_pin(smoke.ALIGNER_REPO)
-    t0 = time.time()
-    asr = Qwen3ASRModel.from_pretrained(asr_pin["path"], **smoke.LOAD_KW)
-    try:
-        with torch.inference_mode():
-            texts = {s: transcribe_windows(asr, s, args.window) for s in args.songs}
-    finally:
-        del asr
-        smoke.release()
-    print(f"ASR: {time.time() - t0:.1f} s")
+    text_file = f"{'asr' if args.text == 'asr' else 'lines'}_{args.window:g}s.json"
+    aligner_pin = smoke.model_pin(smoke.ALIGNER_REPO)
+    if args.text == "lines":
+        texts = {}
+        for s in args.songs:
+            path = song_dir(s) / "words" / text_file
+            if not path.is_file():
+                smoke.fail(f"{path} missing: run eval/line_windows.py fetch/build on {s} first")
+            texts[s] = json.loads(path.read_text())
+    else:
+        t0 = time.time()
+        asr = Qwen3ASRModel.from_pretrained(smoke.model_pin(smoke.ASR_REPO)["path"], **smoke.LOAD_KW)
+        try:
+            with torch.inference_mode():
+                texts = {s: transcribe_windows(asr, s, args.window) for s in args.songs}
+        finally:
+            del asr
+            smoke.release()
+        print(f"ASR: {time.time() - t0:.1f} s")
+    window_name = ("lines" if args.text == "lines" else "") + f"{args.window:g}s" + \
+        (f"_pad{args.pad:g}" if args.pad else "")
 
     t0 = time.time()
     aligner = Qwen3ForcedAligner.from_pretrained(aligner_pin["path"], **smoke.LOAD_KW)
     try:
         for song in args.songs:
-            duration = texts[song]["windows"][-1]["end"]
+            lead, sr = smoke.read_mono(song_dir(song) / INPUTS["lead"])
+            duration = len(lead) / sr
             for inp in args.inputs:
                 t1 = time.time()
-                words = align_song(aligner, song, inp, texts[song], args.decode, opts)
+                words = align_song(aligner, song, inp, texts[song], args.decode, opts, args.pad)
                 runtime = round(time.time() - t1, 2)
                 respanned, n_changed = ac.spread_collapsed(words, min_s=min_s, duration_s=duration)
-                base = {"song": song, "input": INPUTS[inp], "window": f"{args.window:g}s",
-                        "decode": decode_name, "decode_opts": opts, "text_from": f"words/asr_{args.window:g}s.json",
+                base = {"song": song, "input": INPUTS[inp], "window": window_name, "pad_s": args.pad,
+                        "decode": decode_name, "decode_opts": opts, "text_from": f"words/{text_file}",
                         "windows": texts[song]["windows"], **aligner_pin,
                         "qwen_asr": version("qwen-asr"), "dtype": "bfloat16",
                         "runtime_s": runtime, "date": date.today().isoformat()}
-                stem = song_dir(song) / "words" / f"{inp}_{args.window:g}s_{decode_name}"
-                for path, ws, rs in ((stem.with_suffix(".json"), words, False),
-                                     (stem.parent / f"{stem.name}_respan.json", respanned, True)):
+                stem = f"{inp}_{window_name}_{decode_name}"
+                for name, ws, rs in ((f"{stem}.json", words, False),
+                                     (f"{stem}_respan.json", respanned, True)):
+                    path = song_dir(song) / "words" / name
                     path.write_text(json.dumps({**base, "respan": rs, "words": ws}, indent=1,
                                                ensure_ascii=False) + "\n")
                 zero = sum(w["end"] <= w["start"] for w in words)

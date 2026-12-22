@@ -109,7 +109,7 @@ ROW_KEYS = ["n_truth", "n_est", "truth_matched_share", "word_within_300ms", "wor
             "word_onset_median_ms", "matched_within_300ms", "n_zero_length", "zero_length_share",
             "n_zero_same_class", "n_zero_fix_timestamp", "span_onset_median_ms", "span_within_300ms",
             "zero_onset_median_ms", "zero_within_300ms", "word_offset_mae_ms"]
-SETUP_KEYS = ["song", "input", "window", "decode", "respan"]
+SETUP_KEYS = ["song", "input", "window", "decode", "respan"]  # window: e.g. 30s, 30s_pad0.5, lines30s
 
 
 def score_file(path: Path) -> dict:

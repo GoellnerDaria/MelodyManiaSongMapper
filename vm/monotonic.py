@@ -7,7 +7,8 @@ path with the highest total log-prob (dynamic programming with a running max, O(
 
 - a Word's end >= its start + min_classes;
 - the next Word's start >= the previous Word's end;
-- classes >= n_valid (past the window's end) are never chosen.
+- classes outside first_valid .. n_valid - 1 (past the window's end, or in its padding) are never
+  chosen.
 
 numpy only (no torch): unit-tested without the model.
 """
@@ -25,8 +26,10 @@ class Decoded:
 
 
 def decode(logprobs: np.ndarray, min_classes: int = 1, n_valid: int | None = None,
-           floor: float | None = None) -> Decoded:
-    """Best in-order path. logprobs [2 * n_words, n_classes]; n_valid = classes inside the window.
+           floor: float | None = None, first_valid: int = 0) -> Decoded:
+    """Best in-order path. logprobs [2 * n_words, n_classes]; only classes first_valid .. n_valid - 1
+    may be chosen (the window, or its core when the audio was padded); the returned classes keep
+    their index in logprobs.
 
     If n_words * min_classes does not fit into the window, min_classes shrinks to what fits (0 at
     worst: zero-length Words, still in order) rather than failing.
@@ -35,7 +38,8 @@ def decode(logprobs: np.ndarray, min_classes: int = 1, n_valid: int | None = Non
     """
     raw = np.asarray(logprobs, dtype=np.float64)
     if n_valid is not None:
-        raw = raw[:, :max(1, n_valid)]
+        raw = raw[:, :max(first_valid + 1, n_valid)]
+    raw = raw[:, first_valid:]
     lp = raw if floor is None else np.maximum(raw, floor)
     n_slots, n_classes = lp.shape
     if n_slots == 0:
@@ -59,7 +63,7 @@ def decode(logprobs: np.ndarray, min_classes: int = 1, n_valid: int | None = Non
     for i in range(n_slots - 1, 0, -1):
         classes[i - 1] = back[i, classes[i]]
     p = np.exp(raw[np.arange(n_slots), classes])
-    return Decoded(classes=classes, confidence=[float(min(p[i], p[i + 1])) for i in range(0, n_slots - 1, 2)])
+    return Decoded(classes=classes + first_valid, confidence=[float(min(p[i], p[i + 1])) for i in range(0, n_slots - 1, 2)])
 
 
 def _running_argmax(x: np.ndarray) -> np.ndarray:

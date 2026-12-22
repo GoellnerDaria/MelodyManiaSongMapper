@@ -78,3 +78,10 @@ def test_each_word_gets_the_lower_probability_of_its_two_chosen_classes_as_confi
 def test_no_words_decode_to_nothing():
     res = decode(np.zeros((0, K)))
     assert res.classes.tolist() == [] and res.confidence == []
+
+
+def test_classes_before_first_valid_are_never_chosen_and_keep_their_index():
+    # padding before the window's core: Word 0's start peaks at 1, the core starts at class 3
+    lp = slots({1: -0.1, 4: -2.0}, 6, 8, 9)
+    res = decode(lp, min_classes=1, first_valid=3, n_valid=20)
+    assert res.classes.tolist() == [4, 6, 8, 9]

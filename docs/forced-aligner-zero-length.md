@@ -328,6 +328,74 @@ never zero-length unless a window holds more Words than 80 ms classes allow, whi
 reached. The respan stays only as a guard for that case and leaves the main path; its removal from
 the smoke test and the "provisional" wording follow in #18 together with the final method.
 
+## Windows: LRCLIB lines vs. fixed lengths, padding (#16, 2026-12-22)
+
+`eval/line_windows.py fetch` gets the synced lyrics from LRCLIB `/api/get` (artist, title, duration
+within 2 s; What It Sounds Like needs `--artist HUNTR/X`). `build` groups the lines into windows of at
+most `--cap` s (a line runs to the next mark, an empty instrumental mark too, at most 10 s; touching
+windows share their cut) → `words/lines_<cap>s.json`. `align_words.py --text lines` aligns the
+**lyric text** per line window (no ASR); `--text asr` (default) keeps the low-energy windows with
+Qwen3-ASR text. `--pad P` gives the aligner P s of the real neighbouring audio on each side. The
+monotonic decode only picks classes inside the window itself (`first_valid`/`n_valid`), so the padding
+is cut back off without clamping. All runs: monotonic decode, no floor; 0 zero-length Words in every
+run.
+
+### Where to cut a line window
+
+LRC line times are approximate. The window's cut relative to the line time (`--pre`, s before the
+line) matters more than any other line-window setting. Dry lead, pad 0.5, `word_within_300ms`:
+
+| pre | Viva, cap 10 | WISL, cap 10 | Viva, cap 20 | WISL, cap 20 |
+|---|---|---|---|---|
+| 1.0 s before | 0.502 | 0.731 | 0.827 | 0.766 |
+| 0.3 s before | 0.709 | 0.834 | 0.865 | 0.810 |
+| **at the line time** | 0.799 | **0.851** | 0.879 | **0.825** |
+| 0.25 s after | **0.824** | 0.814 | **0.889** | 0.797 |
+
+With an early cut the Words land early (median signed error per window −80 to −220 ms at 0.3 s, one
+window −693 ms): the aligner pulls the first Words toward the start of its window. Default now
+`pre = 0`.
+
+### Sweep (`word_within_300ms`, truth-based; pre = 0 for line windows)
+
+| Window | Pad | Viva Dry | Viva Lead | WISL Dry | WISL Lead | mean Dry | mean Lead |
+|---|---|---|---|---|---|---|---|
+| fixed 10 s | – | 0.865 | 0.844 | 0.825 | 0.731 | 0.845 | 0.788 |
+| fixed 10 s | 0.5 s | 0.869 | 0.844 | 0.825 | 0.755 | 0.847 | **0.800** |
+| fixed 20 s | – | 0.571 * | 0.550 * | 0.786 | 0.722 | 0.678 | 0.636 |
+| fixed 20 s | 0.5 s | 0.581 * | 0.543 * | 0.766 | 0.694 | 0.674 | 0.619 |
+| fixed 30 s | – | 0.858 | 0.837 | 0.621 | 0.678 | 0.740 | 0.758 |
+| fixed 30 s | 0.5 s | 0.848 | 0.841 | 0.589 | 0.672 | 0.718 | 0.756 |
+| lines ≤ 10 s | – | 0.789 | 0.744 | 0.845 | 0.744 | 0.817 | 0.744 |
+| lines ≤ 10 s | 0.5 s | 0.799 | 0.734 | **0.851** | 0.718 | 0.825 | 0.726 |
+| lines ≤ 20 s | – | 0.851 | 0.844 | 0.829 | 0.746 | 0.840 | 0.795 |
+| **lines ≤ 20 s** | **0.5 s** | 0.879 | 0.834 | 0.825 | 0.737 | **0.852** | 0.786 |
+| lines ≤ 30 s | – | 0.875 | 0.844 | 0.657 | 0.637 | 0.766 | 0.741 |
+| lines ≤ 30 s | 0.5 s | **0.889** | 0.844 | 0.621 | 0.650 | 0.755 | 0.747 |
+
+\* Text effect, not timing: in two 20 s windows Qwen3-ASR wrote another version of the chorus
+("church bells" for "Jerusalem bells"), and the word matcher then paired a repeated chorus with the
+wrong occurrence, 55 s away (only 76 % of the Reference Words matched vs. 92–94 % at 10 and 30 s).
+
+- **Window length is the lever, as at 175 → 30 s:** What It Sounds Like gains 20 points from 30 s to
+  ≤ 20 s windows (fixed or line). Viva la vida is fine at any length except where the text breaks.
+- **Line windows vs. fixed windows: a tie on timing.** Lines ≤ 20 s + 0.5 s pad (0.852) and fixed 10 s
+  + 0.5 s pad (0.847) are within one Word in a hundred. The line windows bring the lyric text: 96 %
+  (Viva) and 99.6 % (WISL) of the Reference Words matched, vs. 94 % and 89 % with ASR text. That helps
+  WER and the chart, and doesn't show in `word_within_300ms` because the extra matched Words are
+  timed no better than the rest.
+- **Padding:** small and not consistent (−0.04 to +0.03); slightly positive at the two winning settings.
+  Silence padding made things worse (13–14 instead of 8 zero-length Words on the clip); real audio
+  doesn't.
+- **Dry lead vs. Lead, re-checked with the winning settings: the Dry lead wins on both songs** (lines
+  ≤ 20 s + pad: Viva 0.879 vs. 0.834, WISL 0.825 vs. 0.737; fixed 10 s + pad: 0.869 vs. 0.844, 0.825
+  vs. 0.755). The Lead's edge on What It Sounds Like at 30 s (#15) does not survive shorter windows.
+
+**Chosen windowing:** LRCLIB line windows of ≤ 20 s, cut at the line time, 0.5 s of real audio padding,
+on the Dry lead. Without line times: fixed low-energy windows of ≤ 10 s with the same padding. Both
+with the monotonic decode. Against the #13 baseline (argmax + `fix_timestamp`, 30 s, Dry lead, with
+the respan): Viva la vida 0.824 → **0.879**, What It Sounds Like 0.558 → **0.825**.
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair
