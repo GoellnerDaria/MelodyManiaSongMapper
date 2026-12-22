@@ -184,7 +184,7 @@ Issues live in GitHub Issues for GoellnerDaria/MelodyManiaSongMapper, via the `g
 
 ### Triage labels
 
-Default label names: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Label names: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-pair-debug` (local addition: human + agent pair session, mainly debugging), `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
