@@ -56,7 +56,8 @@ def group_lines(lines: list[tuple[float, str]], cap_s: float, duration_s: float,
         end = g[-1][1]
         if k + 1 < len(groups):
             end = min(end, groups[k + 1][0][0] - pre_s)
-        out.append({"start": start, "end": end, "text": " ".join(x[2] for x in g)})
+        # a negative pre_s can push the start past a very short group's end: keep it non-inverted
+        out.append({"start": start, "end": max(end, start), "text": " ".join(x[2] for x in g)})
     return out
 
 

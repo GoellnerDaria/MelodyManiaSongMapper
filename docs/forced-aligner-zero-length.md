@@ -162,8 +162,8 @@ both inputs align the same text) and the aligner on each window of each input. I
 `<input>_<w>s_<decode>.json` and `..._respan.json` (after `spread_collapsed`) into
 `work/_smoke/words/` (clip) or `work/_test/<ref id>/words/`. The forward pass is one function
 (`timestamp_logits`, a copy of `Qwen3ForcedAligner.align`'s input building that keeps the logits at
-the `<timestamp>` slots); the decode is a separate function (`DECODES`). Regression check: on the clip
-the copy + `argmax_fix` gives exactly the package's `align()` times (Lead and Dry lead, 24/24 Words).
+the `<timestamp>` slots); the decode is a separate function (`DECODES`). Regression check (`envs/asr/bin/python eval/inspect_logits.py check`): on the clip the copy +
+`argmax_fix` gives exactly the package's `align()` times (Lead and Dry lead, 24/24 Words).
 
 `eval/words.py` (root env) matches Words the way `eval/metrics.py` does (`normalize_words`,
 `_match_words`), saves `<file>.score.json` and appends a row per file to `eval/word_results.csv`.
@@ -284,7 +284,8 @@ neighbours are wrong, so is the range.
   sweep in #15, as a guard against single near-zero classes forcing a long detour; default off.
 - **Masking past the window's end** costs nothing but barely matters at 30 s (no slot has > 0.5 of
   its mass there; the 194 s times came from 175 s chunks).
-- **Per-Word confidence:** the peak probability of the chosen class is a usable signal (below 0.1,
+- **Per-Word confidence:** the probability of the chosen class (not margin or entropy, as #15 first
+  suggested) is a usable signal (below 0.1,
   44 % of starts are off by > 1 s); the decode should report it.
 
 ## Monotonic decode (#15, 2026-12-22)
@@ -309,6 +310,8 @@ runs it as `--decode monotonic [--floor F]`.
 | What It Sounds Like | Dry lead | 0.560 | 0.558 | **0.621** | 125 → 95 ms | – |
 | What It Sounds Like | Lead | 0.582 | 0.573 | **0.678** | 129 → 77 ms | – |
 
+- With the respan the monotonic word lists are identical to those without (scored: same numbers),
+  since no Word is zero-length.
 - The monotonic decode beats argmax + `fix_timestamp` everywhere (+2 to +10 points), and beats it with
   the respan everywhere except the clip's Lead (12 vs. 13 of 24 Words). Zero-length Words: **0** on all
   songs (by construction; the minimum never had to shrink).
@@ -407,15 +410,17 @@ padding; times are clamped to the window's core. `align_words.py --aligner mms_f
 
 Text: MMS_FA's dictionary is a–z and `'`; Words are lowercased with accents stripped. Non-Latin text
 needs uroman, which is **not installed**: the harness songs are all English, so this was not tested.
-A Word with no letters left (digits) is not aligned and gets a zero-length span (5 in What It
-Sounds Like at 10 s windows, 1 on the Lead with line windows).
+A Word with no letters left (digits) is not aligned and gets a zero-length span (none occurred). The
+zero-length Words that do occur (5 in What It Sounds Like at 10 s windows, 1 on the Lead with line
+windows) are Words CTC placed in the padding: clamping to the window's core collapses them onto the
+window edge. A core-masked CTC path (as in the monotonic decode) would avoid that.
 
 ### Scores (`word_within_300ms`, truth-based; Qwen = monotonic decode)
 
 | Song | Input | Windows | Qwen | **MMS_FA** | matched ≤ 300 ms, Qwen → MMS_FA | median onset error, Qwen → MMS_FA |
 |---|---|---|---|---|---|---|
-| clip | Dry lead | one 20 s window, ASR text | 0.667 | **0.958** | 0.667 → 0.958 | 57 → 50 ms |
-| clip | Lead | one 20 s window, ASR text | 0.500 | **1.000** | 0.500 → 1.000 | 232 → 51 ms |
+| clip | Dry lead | the whole 20 s clip as one window, ASR text | 0.667 | **0.958** | 0.667 → 0.958 | 57 → 50 ms |
+| clip | Lead | the whole 20 s clip as one window, ASR text | 0.500 | **1.000** | 0.500 → 1.000 | 232 → 51 ms |
 | Viva la vida | Dry lead | lines ≤ 20 s + 0.5 s pad | 0.879 | **0.934** | 0.937 → 0.996 | 104 → 67 ms |
 | Viva la vida | Lead | lines ≤ 20 s + 0.5 s pad | 0.834 | **0.934** | 0.889 → 0.996 | 113 → 65 ms |
 | Viva la vida | Dry lead | fixed 10 s + 0.5 s pad | 0.869 | **0.910** | 0.947 → 0.993 | 103 → 68 ms |
@@ -442,7 +447,7 @@ Clip offsets (hand-labelled ends), offset MAE: Dry lead 407 → 131 ms, Lead 623
 - MMS_FA for s03 word times on Latin-script lyrics, on the windows chosen in #16.
 - Qwen3-ForcedAligner + monotonic decode stays as the fallback where MMS_FA can't be used: non-Latin
   scripts until uroman is pinned and scored (9 Japanese References on the dev/test splits; Qwen handles
-  Japanese natively), and Words MMS_FA can't spell (digits). No combination per Word: on these songs
+  Japanese natively), and Words MMS_FA can't spell (digits; none on these songs). No combination per Word: on these songs
   there is no Word class where Qwen is better, so a confidence-based mix has nothing to win yet.
 - Licence: CC-BY-NC-4.0, same as becruily deux already in the chain (personal use).
 

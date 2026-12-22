@@ -42,6 +42,7 @@ import asr as smoke  # noqa: E402  (setup/smoke/asr.py: model_pin, read_mono, LO
 import asr_checks as ac  # noqa: E402
 from peak import Peak  # noqa: E402  (setup/smoke/peak.py)
 from vm import monotonic  # noqa: E402
+from vm.models import read_pins  # noqa: E402
 
 CLIP = "clip"
 INPUTS = {"lead": "01_lead.wav", "dry": "01_lead_dry.wav"}
@@ -99,7 +100,16 @@ def decode_monotonic(aligner: Qwen3ForcedAligner, logits: torch.Tensor, core: tu
 DECODES = {"argmax_fix": decode_argmax_fix, "monotonic": decode_monotonic}
 
 
-def aligner_processor():
+def mms_pin() -> dict:
+    """Sidecar fields of the MMS_FA weights (setup/PINS.md, pinned by URL + SHA-256)."""
+    pins = [p for p in read_pins(ROOT / "setup" / "PINS.md") if p.target == "torchaudio/mms_fa/model.pt"]
+    if not pins:
+        smoke.fail("MMS_FA has no row in the Downloads table of setup/PINS.md")
+    return {"model": "torchaudio MMS_FA", "url": pins[0].repo, "path": pins[0].target,
+            "checkpoint_sha256": {pins[0].file: pins[0].sha256}, "torchaudio": version("torchaudio")}
+
+
+def word_splitter():
     """qwen-asr's text side (word split per language) without the model."""
     from qwen_asr.inference.qwen3_forced_aligner import Qwen3ForceAlignProcessor
     return Qwen3ForceAlignProcessor()
@@ -164,6 +174,8 @@ def align_song(align_window, song: str, inp: str, text_data: dict, pad_s: float 
             continue
         a = max(0, round((win["start"] - pad_s) * sr))
         b = min(len(audio), round((win["end"] + pad_s) * sr))
+        if b <= a:
+            continue   # empty window (nothing between two cuts)
         off = a / sr
         for w in align_window(audio[a:b], sr, win["text"], win["language"],
                               (win["start"] - off, win["end"] - off)):
@@ -223,8 +235,7 @@ def main(argv: list[str] | None = None) -> int:
 
     text_file = f"{'asr' if args.text == 'asr' else 'lines'}_{args.window:g}s.json"
     aligner_pin = smoke.model_pin(smoke.ALIGNER_REPO) if args.aligner == "qwen" else \
-        {"model": "torchaudio MMS_FA", "path": "torchaudio/mms_fa/model.pt",
-         "torchaudio": version("torchaudio")}
+        mms_pin()
     if args.text == "lines":
         texts = {}
         for s in args.songs:
@@ -253,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             import ctc_align
             aligner = ctc_align.MmsAligner()
-            align_window = mms_window_aligner(aligner, aligner_processor().encode_timestamp)
+            align_window = mms_window_aligner(aligner, word_splitter().encode_timestamp)
         try:
             for song in args.songs:
                 for inp in args.inputs:

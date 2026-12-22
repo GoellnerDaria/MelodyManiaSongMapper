@@ -37,3 +37,10 @@ def test_an_instrumental_mark_ends_the_line_and_the_next_window_starts_just_befo
     wins = lw.group_lines(lines, cap_s=30.0, duration_s=45.0, pre_s=0.5, max_line_s=8.0)
     assert [(w["start"], w["end"], w["text"]) for w in wins] == [
         (9.5, 13.0, "a b"), (39.5, 45.0, "c d")]
+
+
+def test_a_cut_after_the_line_time_never_gives_an_inverted_window():
+    # two marks 0.1 s apart: the first line is shorter than the 0.25 s cut after its time
+    lines = [(10.0, "a"), (10.1, "b"), (14.0, "")]
+    wins = lw.group_lines(lines, cap_s=0.05, duration_s=20.0, pre_s=-0.25)
+    assert all(w["end"] >= w["start"] for w in wins)

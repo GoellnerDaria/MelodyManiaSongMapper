@@ -1,5 +1,6 @@
 """#14: what do the aligner's class distributions at the <timestamp> slots look like?
 
+    envs/asr/bin/python eval/inspect_logits.py check                # asr env: copy == package align()
     envs/asr/bin/python eval/inspect_logits.py dump [--window 30]   # asr env: logits -> npz
     uv run python eval/inspect_logits.py report [--window 30]       # root env: statistics vs. truth
 
@@ -62,6 +63,35 @@ def dump(window: float) -> None:
     finally:
         del aligner
         smoke.release()
+
+
+def check() -> int:
+    """Regression check: the harness forward pass + argmax_fix gives exactly qwen-asr's align()
+    times on the clip (Lead and Dry lead, text from work/_smoke/02_asr.json). Exit 1 if not."""
+    import torch
+    from qwen_asr import Qwen3ForcedAligner
+
+    import align_words as aw
+    smoke = aw.smoke
+    asr = json.loads((song_dir("clip") / "02_asr.json").read_text())
+    aligner = Qwen3ForcedAligner.from_pretrained(smoke.model_pin(smoke.ALIGNER_REPO)["path"], **smoke.LOAD_KW)
+    bad = 0
+    try:
+        for inp in ("lead", "dry"):
+            audio, sr = smoke.read_mono(song_dir("clip") / aw.INPUTS[inp])
+            with torch.inference_mode():
+                pkg = [(it.text, it.start_time, it.end_time)
+                       for it in aligner.align((audio, sr), asr["text"], asr["language"])[0].items]
+            words, logits = aw.timestamp_logits(aligner, audio, sr, asr["text"], asr["language"])
+            _, dec, _ = aw.decode_argmax_fix(aligner, logits, (0.0, len(audio) / sr), {})
+            ours = [(w, float(dec[2 * i]), float(dec[2 * i + 1])) for i, w in enumerate(words)]
+            same = ours == pkg
+            bad += not same
+            print(f"{inp}: {len(ours)} Words, {'identical' if same else 'DIFFERENT'} to align()")
+    finally:
+        del aligner
+        smoke.release()
+    return 1 if bad else 0
 
 
 # --- analysis (pure numpy) -------------------------------------------------------------------
@@ -226,9 +256,11 @@ def print_confidence(truths: list[dict]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["dump", "report"])
+    ap.add_argument("cmd", choices=["check", "dump", "report"])
     ap.add_argument("--window", type=float, default=30.0)
     args = ap.parse_args(argv)
+    if args.cmd == "check":
+        return check()
     (dump if args.cmd == "dump" else report)(args.window)
     return 0
 
