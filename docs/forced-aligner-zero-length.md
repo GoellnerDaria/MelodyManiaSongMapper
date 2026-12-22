@@ -214,6 +214,79 @@ Ground truth: the hand labels (`[eval] fixture_words`, #12) for the clip, the Re
 - Ground truth caveat: the Reference charts' note onsets are a game chart's timing, not a phonetic
   word onset; a ~100 ms median error for Words with a span is close to that noise floor.
 
+## Logit distributions at the timestamp slots (#14, 2026-12-22)
+
+`eval/inspect_logits.py dump` (asr env) keeps `log_softmax(logits)` at every `<timestamp>` slot
+(`timestamp_logits` from the harness, the same forward pass as `align()`; regression check above) for
+all 30 s windows of the Dry lead: clip (1 window, 48 slots), What It Sounds Like (7 windows, 852
+slots), Viva la vida (7 windows, 574 slots). `eval/inspect_logits.py report` (root env) compares them
+with the truth (hand labels: starts and ends; charts: starts only). "Out of order" = a slot that
+`fix_timestamp` drops (not in the longest non-decreasing subsequence of the argmax classes).
+
+### Example slots, clip (Dry lead)
+
+| Word | slot | truth | argmax (p) | kept by `fix_timestamp`? | top classes (time: p) |
+|---|---|---|---|---|---|
+| Give | start | 2.80 | 13.44 (0.25) | dropped | 13.44: .25, **2.80: .16**, 13.36: .08, 0.00: .08, 2.88: .05 |
+| him | end | 10.14 | 10.40 (0.04) | dropped | 10.40: .04, **10.16: .03**, 10.08: .02, 8.96: .02, 11.84: .02 |
+| compete | start | 10.79 | 10.80 (0.28) | kept | **10.80: .28**, 10.88: .07, 10.72: .05 |
+| compete | end | 12.00 | 11.92 (0.14) | dropped | **11.92: .14**, 11.84: .12, 11.04: .11 |
+| You | start | 13.39 | 11.04 (0.07) | kept | **13.44: .07**, 11.04: .07, 11.20: .06 |
+| You | end | 13.74 | 11.84 (0.16) | kept | 11.84: .16, 11.92: .13, 11.04: .06 |
+| looked | start | 13.74 | 13.68 (0.12) | dropped | **13.68: .12**, 13.76: .12, 11.04: .05 |
+
+**The cause is confirmed against the hand labels**, including both ear checks: "compete" is sung
+10.79–12.00 s, so the raw 10.80–11.92 was right and `fix_timestamp` collapsed it; "You looked"
+starts at 13.39 s, not 11.04. The argmax was often right where `fix_timestamp` dropped it, and
+`fix_timestamp` kept a wrong one ("You" 11.04–11.84) because it only looks at the order of the
+argmax values. Many slots are multimodal, with a second peak at another Word's time in the window
+("Give" start: 13.44 is where "You looked" is sung).
+
+### Statistics, all 30 s windows (1474 slots)
+
+| | in order (1177) | out of order (297) |
+|---|---|---|
+| peak probability p10 / median / p90 | 0.05 / 0.24 / 0.71 | 0.03 / 0.05 / 0.18 |
+| entropy p10 / median / p90 (nats; uniform over a 30 s window ≈ 5.9) | 1.25 / 3.47 / 5.09 | 3.51 / 4.83 / 5.59 |
+| multimodal (a second peak ≥ 10 % of the top one, > 3 classes away) | 55 % | 93 % |
+| mass past the window's end, median (slots with > 0.5) | 0.009 (0) | 0.024 (0) |
+| truth start: rank 0 / ≤ 2 / ≤ 10 | 28 % / 59 % / 84 % (n = 529) | 8 % / 26 % / 54 % (n = 164) |
+| truth start: p(true class ± 160 ms), median | 0.45 | 0.08 |
+| truth start: argmax error, median | 82 ms | 1205 ms |
+
+Per song the picture is the same; Viva la vida is the most peaked (median peak probability 0.41 for
+in-order slots), What It Sounds Like and the clip the flattest (0.10–0.11).
+
+**Is a peaked slot a right slot?** Argmax error of truth starts by the slot's peak probability:
+
+| peak p | n | in order | median error | ≤ 300 ms | > 1 s |
+|---|---|---|---|---|---|
+| < 0.1 | 248 | 50 % | 761 ms | 36 % | 44 % |
+| 0.1–0.3 | 168 | 83 % | 67 ms | 89 % | 7 % |
+| 0.3–0.5 | 115 | 95 % | 91 ms | 96 % | 1 % |
+| ≥ 0.5 | 162 | 97 % | 74 ms | 100 % | 0 % |
+
+**Out-of-order slots, in-order alternative:** taking the range between the kept neighbours, the best
+class inside it has ≥ 50 % of the argmax probability for 65 % of the slots and ≥ 10 % for 97 %.
+Choosing it slot by slot (a greedy stand-in for the decode) halves the median start error of the
+out-of-order truth starts (1205 → 540 ms), but only lifts ≤ 300 ms from 30 % to 37 %: when the kept
+neighbours are wrong, so is the range.
+
+### Verdict: go for the monotonic decode (#15)
+
+- **Go.** The bad slots are the flat ones, and they are the ones `fix_timestamp` drops. The truth
+  class usually has some mass there, and an in-order class is almost always competitive. A joint
+  decode can weigh the confident slots against the flat ones, which the greedy range check above can't.
+- **No temperature.** For a decode that maximizes the sum of log-probs, a temperature scales every
+  term equally and doesn't change the path. It only matters together with a cap.
+- **A cost cap is not needed against confident outliers:** no slot with peak p ≥ 0.5 is off by more
+  than 1 s, and only 3 % of them are out of order. A floor on the per-slot log-prob is still worth one
+  sweep in #15, as a guard against single near-zero classes forcing a long detour; default off.
+- **Masking past the window's end** costs nothing but barely matters at 30 s (no slot has > 0.5 of
+  its mass there; the 194 s times came from 175 s chunks).
+- **Per-Word confidence:** the peak probability of the chosen class is a usable signal (below 0.1,
+  44 % of starts are off by > 1 s); the decode should report it.
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair
