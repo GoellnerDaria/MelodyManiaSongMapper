@@ -19,7 +19,7 @@ Upstream repo commits and checkpoint SHA-256s actually installed (filled in phas
 ## Downloads (setup/download_models.sh)
 
 `setup/download_models.sh` reads this table: it fetches each file from the HF repo at the given
-revision into `$VM_MODELS/<Target>` and checks its SHA-256 on every run (present files are not
+revision (or from the direct URL in the repo column, revision `-`) into `$VM_MODELS/<Target>` and checks its SHA-256 on every run (present files are not
 fetched again; a mismatch fails). Add one row per file; keep the column order.
 
 | Model | HF repo | Revision | File | Target | SHA-256 | License |
@@ -52,6 +52,7 @@ fetched again; a mismatch fails). Add one row per file; keep the column order.
 | Qwen3-ForcedAligner-0.6B | Qwen/Qwen3-ForcedAligner-0.6B | c7cbfc2048c462b0d63a45797104fc9db3ad62b7 | `preprocessor_config.json` | `hf/Qwen/Qwen3-ForcedAligner-0.6B/preprocessor_config.json` | 45e120a4eda2c20c5d7f2ea9354e63536bf35e27aa573fb7cdf78017b378770d | Apache-2.0 |
 | Qwen3-ForcedAligner-0.6B | Qwen/Qwen3-ForcedAligner-0.6B | c7cbfc2048c462b0d63a45797104fc9db3ad62b7 | `tokenizer_config.json` | `hf/Qwen/Qwen3-ForcedAligner-0.6B/tokenizer_config.json` | 3ab80063f8511deb9566e6ad438d17b7a6277fcffd52d92854112f19d36bd81c | Apache-2.0 |
 | Qwen3-ForcedAligner-0.6B | Qwen/Qwen3-ForcedAligner-0.6B | c7cbfc2048c462b0d63a45797104fc9db3ad62b7 | `vocab.json` | `hf/Qwen/Qwen3-ForcedAligner-0.6B/vocab.json` | ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910 | Apache-2.0 |
+| MMS_FA (torchaudio 2.8 bundle, CTC forced aligner; #17 comparison only) | https://dl.fbaipublicfiles.com/mms/torchaudio/ctc_alignment_mling_uroman/model.pt | - | `model.pt` | `torchaudio/mms_fa/model.pt` | 20ef12963ab4924bef49ac4fc7f58ad5da2ee43b2c11bc8c853c9b90ecdbc680 | CC-BY-NC-4.0 (personal use) |
 
 becruily deux ships two configs with the same `model:` block (so the same network): `config.yaml`
 (inference only, uploaded 2025-10-15) and `config_deux_becruily.yaml` (the training config: optimizer,

@@ -16,3 +16,4 @@ the caching allocator's reserve; onnxruntime models only show up here).
 | misc | Beat This! final0 | 166 | 482 | 0.6 | 20.0 | 2026-12-18 |
 | asr | Qwen3-ASR-1.7B | 4481 | 4824 | 1.9 | 20.0 | 2026-12-18 |
 | asr | Qwen3-ForcedAligner-0.6B | 1917 | 3602 | 0.7 | 20.0 | 2026-12-18 |
+| asr | MMS_FA (torchaudio 2.8, word harness #17) | 1672 | 3258 | 4.5 | 984.6 | 2026-12-22 |

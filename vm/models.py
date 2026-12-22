@@ -1,7 +1,7 @@
 """Pinned model downloads: the "Downloads" table of setup/PINS.md is the manifest.
 
-Each row names one file of a Hugging Face repo at a revision SHA, its target under $VM_MODELS
-and its SHA-256. `sync` fetches missing files and verifies every file, present or new.
+Each row names one file of a Hugging Face repo at a revision SHA (or a direct URL, revision "-"),
+its target under $VM_MODELS and its SHA-256. `sync` fetches missing files and verifies every file, present or new.
 Stdlib only (runs from the root uv project via setup/download_models.sh).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ class ChecksumError(RuntimeError):
 @dataclass(frozen=True)
 class Pin:
     model: str
-    repo: str
+    repo: str      # HF repo id, or a direct https:// URL of the file (then revision is "-")
     revision: str
     file: str      # path inside the HF repo
     target: str    # path under $VM_MODELS
@@ -33,6 +33,8 @@ class Pin:
 
     @property
     def url(self) -> str:
+        if self.repo.startswith("https://"):
+            return self.repo   # not on HF: the SHA-256 pins the file
         return f"https://huggingface.co/{self.repo}/resolve/{self.revision}/{self.file}"
 
 

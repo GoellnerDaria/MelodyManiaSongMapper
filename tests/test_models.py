@@ -72,3 +72,18 @@ def test_model_env_points_caches_into_models_dir(monkeypatch, tmp_path):
     env = paths.model_env()
     assert env == {"VM_MODELS": str(tmp_path), "HF_HOME": str(tmp_path / "hf"),
                    "TORCH_HOME": str(tmp_path / "torch")}
+
+
+def test_a_row_with_a_direct_url_instead_of_an_hf_repo_is_fetched_from_that_url(tmp_path):
+    url = "https://dl.fbaipublicfiles.com/mms/torchaudio/ctc_alignment_mling_uroman/model.pt"
+    p = tmp_path / "PINS.md"
+    p.write_text(PINS.replace("| HyperACE v2 vocals | pcunwa/BS-Roformer-HyperACE | 5b1f8283 | `v2_voc/model.ckpt` |",
+                              f"| MMS_FA | {url} | - | `model.pt` |"))
+    urls = []
+
+    def fetch(u, dest):
+        urls.append(u)
+        dest.write_bytes(GOOD)
+
+    models.sync(p, tmp_path / "m", fetch)
+    assert urls == [url]

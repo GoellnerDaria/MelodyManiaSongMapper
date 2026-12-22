@@ -396,6 +396,56 @@ on the Dry lead. Without line times: fixed low-energy windows of ≤ 10 s with t
 with the monotonic decode. Against the #13 baseline (argmax + `fix_timestamp`, 30 s, Dry lead, with
 the respan): Viva la vida 0.824 → **0.879**, What It Sounds Like 0.558 → **0.825**.
 
+## CTC baseline: torchaudio MMS_FA (#17, 2026-12-22)
+
+The pinned torchaudio 2.8 (asr env) still has `torchaudio.functional.forced_align` and the `MMS_FA`
+bundle (deprecated upstream, not removed). Weights: `$VM_MODELS/torchaudio/mms_fa/model.pt`, pinned by
+URL + SHA-256 in `setup/PINS.md` (CC-BY-NC-4.0, personal use); `vm/models.py` now accepts a direct
+URL in the repo column. `eval/ctc_align.py` runs it per window (resampled to 16 kHz, `with_star=False`,
+20 ms frames) on **the same Words** as Qwen (qwen-asr's word split), the same windows, text and
+padding; times are clamped to the window's core. `align_words.py --aligner mms_fa`.
+
+Text: MMS_FA's dictionary is a–z and `'`; Words are lowercased with accents stripped. Non-Latin text
+needs uroman, which is **not installed**: the harness songs are all English, so this was not tested.
+A Word with no letters left (digits) is not aligned and gets a zero-length span (5 in What It
+Sounds Like at 10 s windows, 1 on the Lead with line windows).
+
+### Scores (`word_within_300ms`, truth-based; Qwen = monotonic decode)
+
+| Song | Input | Windows | Qwen | **MMS_FA** | matched ≤ 300 ms, Qwen → MMS_FA | median onset error, Qwen → MMS_FA |
+|---|---|---|---|---|---|---|
+| clip | Dry lead | one 20 s window, ASR text | 0.667 | **0.958** | 0.667 → 0.958 | 57 → 50 ms |
+| clip | Lead | one 20 s window, ASR text | 0.500 | **1.000** | 0.500 → 1.000 | 232 → 51 ms |
+| Viva la vida | Dry lead | lines ≤ 20 s + 0.5 s pad | 0.879 | **0.934** | 0.937 → 0.996 | 104 → 67 ms |
+| Viva la vida | Lead | lines ≤ 20 s + 0.5 s pad | 0.834 | **0.934** | 0.889 → 0.996 | 113 → 65 ms |
+| Viva la vida | Dry lead | fixed 10 s + 0.5 s pad | 0.869 | **0.910** | 0.947 → 0.993 | 103 → 68 ms |
+| What It Sounds Like | Dry lead | lines ≤ 20 s + 0.5 s pad | 0.825 | **0.899** | 0.829 → 0.903 | 60 → 40 ms |
+| What It Sounds Like | Lead | lines ≤ 20 s + 0.5 s pad | 0.737 | **0.895** | 0.741 → 0.899 | 82 → 42 ms |
+| What It Sounds Like | Dry lead | fixed 10 s + 0.5 s pad | 0.825 | **0.882** | 0.924 → 0.988 | 50 → 34 ms |
+
+Clip offsets (hand-labelled ends), offset MAE: Dry lead 407 → 131 ms, Lead 623 → 173 ms.
+
+- **MMS_FA wins every comparison**, on both inputs. With fixed windows 99 % of the matched Words are
+  within 300 ms; what is left of the gap to 1.0 is mostly text (Words that don't match the Reference).
+  The remaining misses on What It Sounds Like with line windows sit in one section ("Hey! (Oh-oh,
+  oh-oh)…", 156–175 s): LRCLIB's backing-vocal text in a chorus that repeats "this is what it sounds
+  like", where the word matcher pairs repeats with the wrong occurrence (median −4.3 s): text, not
+  timing.
+- **It no longer matters much whether the input is the Lead or the Dry lead** (all song runs within
+  0.004 of each other); the Lead is even better on the clip.
+- **Runtime and VRAM** (2 songs × 2 inputs, 984 s of audio, line windows): MMS_FA 4.5 s including
+  loading, torch peak 1672 MiB, nvidia-smi peak 3258 MiB (`setup/VRAM.md`); the Qwen aligner on the same
+  run 3.1 s, 1924 / 2548 MiB. Both are negligible next to separation.
+
+### Recommendation: replace the Qwen aligner with MMS_FA for word timing, keep Qwen as the fallback
+
+- MMS_FA for s03 word times on Latin-script lyrics, on the windows chosen in #16.
+- Qwen3-ForcedAligner + monotonic decode stays as the fallback where MMS_FA can't be used: non-Latin
+  scripts until uroman is pinned and scored (9 Japanese References on the dev/test splits; Qwen handles
+  Japanese natively), and Words MMS_FA can't spell (digits). No combination per Word: on these songs
+  there is no Word class where Qwen is better, so a confidence-based mix has nothing to win yet.
+- Licence: CC-BY-NC-4.0, same as becruily deux already in the chain (personal use).
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair
