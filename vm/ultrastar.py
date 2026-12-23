@@ -148,6 +148,13 @@ def read(path: str | Path) -> Song:
     return parse(_decode(Path(path).read_bytes()))
 
 
+def chart_language(song: Song) -> str:
+    """The chart's #LANGUAGE (first entry) as a language name ("Japanese"), English if none.
+    A note in parentheses is dropped: "Japanese (romanized)" is a romaji chart of a Japanese song."""
+    lang = song.headers.get("LANGUAGE", "")
+    return re.sub(r"\(.*?\)", "", lang.split(",")[0]).strip().title() or "English"
+
+
 def dumps(song: Song, version: str = "1.0.0") -> str:
     h = dict(song.headers)
     h["VERSION"] = version

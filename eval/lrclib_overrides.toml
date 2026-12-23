@@ -1,0 +1,12 @@
+# LRCLIB query overrides per dev Reference (eval/refresh.py -> eval/line_windows.py fetch).
+# artist / title replace meta.json's in the /api/get query. none = "reason" marks a song LRCLIB has
+# no matching synced lyrics for (checked by hand), so the report stops asking for an override.
+
+[kpop-demon-hunters-huntr-x-what-it-sounds-like]
+artist = "HUNTR/X"
+
+[radwimps-sparkle]
+title = "スパークル"
+
+[slimane-mon-amour-esc-2024-france]
+title = "Mon amour"

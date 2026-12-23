@@ -180,6 +180,21 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   `docs/forced-aligner-zero-length.md`). 8 of 24 get a span from `spread_collapsed`, a **provisional
   respan, not a final solution**; the investigation and the real fix are issue **#11, which blocks
   all further work** (#1, #8, #9, #10). New `config.toml` [eval] `fixture_language = "English"`.
+- **2026-12-23, #30:** `eval/refresh.py` keeps the dev artifacts current (the CLAUDE.md rule):
+  per dev Reference and step (separate, asr, lrclib, lines, the 8 word harness setups in
+  `WORD_CONFIGS`, score) it lists missing / stale / current from the sidecars vs. `config.toml` +
+  `setup/PINS.md` and input mtimes; `--run` regenerates in pipeline order, `--config` compares
+  against another config (also passed to the subprocesses as `$VM_CONFIG`). Report in
+  `work/_dev/refresh.json`. **`work/_test/` is now `work/_dev/`** (paths in `eval/word_results.csv`
+  and the `.score.json` files rewritten). `01_separate.json` now records every model's checkpoint
+  SHA-256 and the ASR cache its model pin; for the 84 existing songs both were backfilled from the
+  pins (no PINS.md row ever changed; the checkpoints on disk were hashed and match). LRCLIB
+  overrides live in `eval/lrclib_overrides.toml`; a song without lyrics gets
+  `words/lrclib_missing.json` and is not retried until its query changes. First `--run`: lines and
+  their word lists rebuilt for coldplay + kpop (their ASR cache was newer; scores identical), 120
+  respan lists scored for the first time (identical to the plain lists), and 17 songs confirmed without
+  LRCLIB lyrics (13 × 404, 3 other version, 1 unsynced: listed in the report as needing an override).
+  A second `--run` does nothing.
 
 ## Machine notes (2026-12-11)
 

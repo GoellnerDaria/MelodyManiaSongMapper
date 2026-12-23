@@ -30,7 +30,7 @@ SONGS = ["clip", "kpop-demon-hunters-huntr-x-what-it-sounds-like", "coldplay-viv
 
 
 def song_dir(song: str) -> Path:
-    return ROOT / "work" / ("_smoke" if song == "clip" else f"_test/{song}")
+    return ROOT / "work" / ("_smoke" if song == "clip" else f"_dev/{song}")
 
 
 def npz_path(song: str, window: float) -> Path:
@@ -192,7 +192,7 @@ def report(window: float) -> None:
                     truths.append(r)
     print_report(slots, truths)
     print_confidence(truths)
-    out = ROOT / "work" / "_test" / f"logit_report_{window:g}s.json"
+    out = ROOT / "work" / "_dev" / f"logit_report_{window:g}s.json"
     out.write_text(json.dumps({"slots": slots, "truth": truths}, default=float) + "\n")
     print(f"\nper-slot rows -> {out.relative_to(ROOT)}")
 

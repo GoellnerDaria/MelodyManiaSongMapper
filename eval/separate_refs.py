@@ -2,15 +2,15 @@
 
     envs/sep/bin/python eval/separate_refs.py <ref id>... [--force]
 
-For each Reference id: decode eval/refs/<id>/audio.* to work/_test/<id>/00_mix.wav (44.1 kHz stereo
+For each Reference id: decode eval/refs/<id>/audio.* to work/_dev/<id>/00_mix.wav (44.1 kHz stereo
 float32, as s00 will), then run the s01 separation chain (setup/smoke/sep_chain.py: vocal ensemble,
-karaoke split, dereverb) into work/_test/<id>/. A song whose outputs all exist is skipped unless
+karaoke split, dereverb) into work/_dev/<id>/. A song whose outputs all exist is skipped unless
 --force. Song by song: one model is loaded at a time either way, so the VRAM peak is the same as
 model by model, and MSST's demix already runs long songs in chunks.
 
 Per song, 01_separate.json records peak VRAM and runtime per model. At the end one summary row per
 model ("<model> (full songs, #19)": peak maxima, summed runtime and audio over every song in
-work/_test with a 01_separate.json) goes
+work/_dev with a 01_separate.json) goes
 to setup/VRAM.md, and the Lead energy share of every given song is printed, flagged below
 config.toml [s01] lead_energy_warn (flagged, not dropped). Exit 1 if any song failed.
 
@@ -22,13 +22,12 @@ import argparse
 import json
 import subprocess
 import sys
-import tomllib
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REFS = ROOT / "eval" / "refs"
-TEST_DIR = ROOT / "work" / "_test"
+DEV_DIR = ROOT / "work" / "_dev"
 MIX = "00_mix.wav"
 SIDECAR = "01_separate.json"
 SAMPLE_RATE = 44100
@@ -86,18 +85,20 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     sys.path.insert(0, str(ROOT / "setup" / "smoke"))
-    from sep_chain import KARAOKE_JSON, SepError, output_names, run_chain, vocal_models
+    from sep_chain import DEREVERB, KARAOKE, KARAOKE_JSON, SepError, output_names, run_chain, vocal_models
+    from vm.config import load_config
+    from vm.models import sha256
     from vm.smoke import VRAM_DOC, record_vram
 
-    with open(ROOT / "config.toml", "rb") as f:
-        s01 = tomllib.load(f)["s01"]
+    s01 = load_config()["s01"]   # config.toml, or $VM_CONFIG (eval/refresh.py --config)
     models = vocal_models(s01["vocal_models"])
     overlap = int(s01["overlap"])
     names = [MIX, *output_names(models), SIDECAR]
+    hashes: dict[str, str] = {}   # what eval/refresh.py compares against setup/PINS.md (once per call)
 
     failed: list[str] = []
     for ref_id in args.refs:
-        out = TEST_DIR / ref_id
+        out = DEV_DIR / ref_id
         if not args.force and not missing_outputs(out, names):
             print(f"== {ref_id}: outputs exist, skipped (--force to redo)")
             continue
@@ -107,17 +108,18 @@ def main(argv: list[str] | None = None) -> int:
             if args.force or not (out / MIX).is_file():
                 decode(src, out / MIX)
             runs = run_chain(out / MIX, out, models, overlap)
+            hashes = hashes or {m.key: sha256(m.ckpt) for m in (*models, KARAOKE, DEREVERB)}
         except (SepError, FileNotFoundError, subprocess.CalledProcessError) as e:
             print(f"FAIL {ref_id}: {e}", file=sys.stderr)
             failed.append(ref_id)
             continue
         (out / SIDECAR).write_text(json.dumps({
             "ref": ref_id, "source": str(src.relative_to(ROOT)), "mix": MIX,
-            "vocal_models": [m.key for m in models], "overlap": overlap,
+            "vocal_models": [m.key for m in models], "overlap": overlap, "checkpoint_sha256": hashes,
             "runs": [r.__dict__ for r in runs], "date": date.today().isoformat()}, indent=2) + "\n")
 
     # summary over every separated song, not only the ids of this call (a subset must not shrink it)
-    songs = [json.loads(p.read_text())["runs"] for p in sorted(TEST_DIR.glob(f"*/{SIDECAR}"))]
+    songs = [json.loads(p.read_text())["runs"] for p in sorted(DEV_DIR.glob(f"*/{SIDECAR}"))]
     for row in summarize(songs):
         record_vram(VRAM_DOC, {"env": "sep", "model": f"{row['model']} (full songs, #19)",
                                "torch_peak_mib": row["torch_peak_mib"],
@@ -127,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     warn = float(s01["lead_energy_warn"])
     print(f"\n| Reference | Lead energy share | flag (lead_energy_warn {warn}) |\n| --- | --- | --- |")
     for ref_id in args.refs:
-        k = TEST_DIR / ref_id / KARAOKE_JSON
+        k = DEV_DIR / ref_id / KARAOKE_JSON
         share = json.loads(k.read_text())["lead_energy_share"] if k.is_file() else None
         print(f"| {ref_id} | {'–' if share is None else f'{share:.3f}'} | {lead_flag(share, warn)} |")
     if failed:

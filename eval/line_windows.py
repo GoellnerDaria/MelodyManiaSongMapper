@@ -63,7 +63,7 @@ def group_lines(lines: list[tuple[float, str]], cap_s: float, duration_s: float,
 
 # --- CLI -------------------------------------------------------------------------------------
 def words_dir(song: str) -> Path:
-    return ROOT / "work" / "_test" / song / "words"
+    return ROOT / "work" / "_dev" / song / "words"
 
 
 def _asr_cache(song: str) -> dict:
@@ -73,11 +73,17 @@ def _asr_cache(song: str) -> dict:
     return json.loads(caches[0].read_text())
 
 
-def fetch(song: str, artist: str | None, title: str | None) -> Path:
+def lrclib_query(song: str, artist: str | None = None, title: str | None = None) -> dict:
+    """The /api/get query of a Reference: meta.json artist/title (or overrides), audio duration."""
     meta = json.loads((ROOT / "eval" / "refs" / song / "meta.json").read_text())
     duration = _asr_cache(song)["windows"][-1]["end"]
-    q = {"artist_name": artist or meta["artist"], "track_name": title or meta["title"],
-         "duration": round(duration)}
+    return {"artist_name": artist or meta["artist"], "track_name": title or meta["title"],
+            "duration": round(duration)}
+
+
+def fetch(song: str, artist: str | None, title: str | None) -> Path:
+    q = lrclib_query(song, artist, title)
+    duration = _asr_cache(song)["windows"][-1]["end"]
     url = "https://lrclib.net/api/get?" + urllib.parse.urlencode(q)
     req = urllib.request.Request(url, headers={"User-Agent": "voice-mapper-eval/0.1"})
     with urllib.request.urlopen(req, timeout=30) as r:

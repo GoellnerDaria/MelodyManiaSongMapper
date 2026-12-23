@@ -4,7 +4,7 @@
 
 Two interval tiers, each Word of the chart (vm.ultrastar.words: its notes joined) as one interval:
 - `words`: edit this one in Praat. Move every start and end to where the singer starts and stops,
-  by ear and spectrogram, on the **Lead** (work/_test/<id>/01_lead.wav), not the Dry lead, so the
+  by ear and spectrogram, on the **Lead** (work/_dev/<id>/01_lead.wav), not the Dry lead, so the
   truth isn't set by the dereverb model. The chart's times are only a guide: they sit on the beat
   grid (~40-50 ms) and charters often shorten or stretch notes.
 - `chart_words`: the chart's times, left untouched for comparison.
@@ -28,7 +28,7 @@ from vm import ultrastar as us  # noqa: E402
 from vm.textgrid import Interval, TextGrid, Tier, write_textgrid  # noqa: E402
 
 REFS = ROOT / "eval" / "refs"
-TEST_DIR = ROOT / "work" / "_test"
+DEV_DIR = ROOT / "work" / "_dev"
 DRAFT = "words.draft.TextGrid"
 LABELS = "words.TextGrid"
 
@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("refs", nargs="+", help="Reference ids (folders in eval/refs/)")
     args = ap.parse_args(argv)
     for ref in args.refs:
-        lead = TEST_DIR / ref / "01_lead.wav"
+        lead = DEV_DIR / ref / "01_lead.wav"
         if not lead.is_file():
             print(f"skip {ref}: {lead} missing (run eval/separate_refs.py first)", file=sys.stderr)
             continue

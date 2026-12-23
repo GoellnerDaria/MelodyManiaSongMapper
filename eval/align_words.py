@@ -1,12 +1,12 @@
 """Word harness runner (#13), env asr: Qwen3-ASR + Qwen3-ForcedAligner per window -> word lists.
 
-    envs/asr/bin/python eval/align_words.py                        # clip + both _test songs, 30 s
+    envs/asr/bin/python eval/align_words.py                        # clip + both _dev songs, 30 s
     envs/asr/bin/python eval/align_words.py --window 175 --inputs dry
     envs/asr/bin/python eval/align_words.py --songs clip coldplay-viva-la-vida <more dev ref ids>
-    uv run python eval/words.py work/_test/*/words/*.json          # score them (root env)
+    uv run python eval/words.py work/_dev/*/words/*.json          # score them (root env)
 
 Songs: "clip" is the smoke clip (work/_smoke, stems from setup/sep.sh); any other id is a Reference
-whose stems are in work/_test/<id>/ (run the sep chain on it first).
+whose stems are in work/_dev/<id>/ (run the sep chain on it first).
 Windows: cut on the Lead at low energy (qwen-asr's split_audio_into_chunks, max --window s); the
 same cut points apply to every input, which all share the timeline of the mix. Text per window:
 Qwen3-ASR on the Lead window (cached in words/asr_<window>s.json, so the inputs share it).
@@ -21,10 +21,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import sys
 import time
-import tomllib
 from datetime import date
 from importlib.metadata import version
 from pathlib import Path
@@ -44,6 +42,7 @@ import asr_checks as ac  # noqa: E402
 from peak import Peak  # noqa: E402  (setup/smoke/peak.py)
 from vm import monotonic  # noqa: E402
 from vm import ultrastar as us  # noqa: E402
+from vm.config import load_config  # noqa: E402  (config.toml, or $VM_CONFIG)
 from vm.models import read_pins  # noqa: E402
 
 CLIP = "clip"
@@ -52,7 +51,7 @@ DEFAULT_SONGS = [CLIP, "kpop-demon-hunters-huntr-x-what-it-sounds-like", "coldpl
 
 
 def song_dir(song: str) -> Path:
-    return ROOT / "work" / ("_smoke" if song == CLIP else f"_test/{song}")
+    return ROOT / "work" / ("_smoke" if song == CLIP else f"_dev/{song}")
 
 
 # --- aligner ---------------------------------------------------------------------------------
@@ -116,8 +115,7 @@ def ref_language(song: str) -> str:
     A note in parentheses is dropped: "Japanese (romanized)" is a romaji chart of a Japanese song."""
     if song == "clip":
         return "English"
-    lang = us.read(ROOT / "eval" / "refs" / song / "chart.txt").headers.get("LANGUAGE", "")
-    return re.sub(r"\(.*?\)", "", lang.split(",")[0]).strip().title() or "English"
+    return us.chart_language(us.read(ROOT / "eval" / "refs" / song / "chart.txt"))
 
 
 def word_splitter():
@@ -154,7 +152,10 @@ def transcribe_windows(asr: Qwen3ASRModel, song: str, window_s: float) -> dict:
         r = asr.transcribe((lead[a:b], sr))[0]
         rows.append({"start": a / sr, "end": b / sr, "language": r.language, "text": r.text.strip()})
         print(f"  {song} {a / sr:7.2f}-{b / sr:7.2f} s ({r.language}): {r.text.strip()[:70]!r}")
-    data = {"song": song, "input": INPUTS["lead"], "window_s": window_s, "sr": sr, "windows": rows}
+    pin = smoke.model_pin(smoke.ASR_REPO)   # model, revision, weight SHA-256s (eval/refresh.py checks them)
+    data = {"song": song, "input": INPUTS["lead"], "window_s": window_s, "sr": sr,
+            **{k: pin[k] for k in ("model", "revision", "checkpoint_sha256")},
+            "date": date.today().isoformat(), "windows": rows}
     out_dir.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     return data
@@ -249,8 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--floor", type=float, default=None,
                     help="monotonic decode: per-slot log-prob floor (cost cap); default none")
     args = ap.parse_args(argv)
-    with open(ROOT / "config.toml", "rb") as f:
-        min_word_ms = float(tomllib.load(f)["s03"]["min_word_ms"])
+    min_word_ms = float(load_config()["s03"]["min_word_ms"])
     min_s = min_word_ms / 1000.0
     opts = {"min_word_ms": min_word_ms, "floor": args.floor}
     decode_name = args.decode + (f"_floor{args.floor:g}" if args.floor is not None else "")

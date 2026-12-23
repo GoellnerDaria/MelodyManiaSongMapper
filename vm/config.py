@@ -10,8 +10,13 @@ from pathlib import Path
 from vm.paths import ROOT
 
 
+def config_path() -> Path:
+    """config.toml, or the file $VM_CONFIG names (eval/refresh.py --config passes it to subprocesses)."""
+    return Path(os.environ.get("VM_CONFIG") or ROOT / "config.toml")
+
+
 def load_config(path: Path | None = None) -> dict:
-    with open(path or ROOT / "config.toml", "rb") as f:
+    with open(path or config_path(), "rb") as f:
         return tomllib.load(f)
 
 

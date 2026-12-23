@@ -101,7 +101,7 @@ Coldplay – Viva la vida (242 s). Chain: the sep smoke code (vocal ensemble, ka
 whole song, Qwen3-ASR on the Lead and Qwen3-ForcedAligner on the Dry lead per chunk (qwen-asr's
 `split_audio_into_chunks`, low-energy cut), then `spread_collapsed`. Each Word was matched to the
 Reference chart's words (`vm.ultrastar.words`, difflib on normalized text) to measure the start
-error. Ad-hoc scripts, not in the repo; outputs in `work/_test/<ref id>/` (gitignored).
+error. Ad-hoc scripts, not in the repo; outputs in `work/_dev/<ref id>/` (gitignored).
 
 ### Chunks of ~175 s (the aligner's 180 s limit, qwen-asr's default split)
 
@@ -157,14 +157,14 @@ baseline.
 
 ```sh
 envs/asr/bin/python eval/align_words.py [--window 30] [--inputs lead dry] [--songs clip <ref id>...]
-uv run python eval/words.py work/_smoke/words/*.json work/_test/*/words/*.json --note "..."
+uv run python eval/words.py work/_smoke/words/*.json work/_dev/*/words/*.json --note "..."
 ```
 
 `eval/align_words.py` (asr env) cuts windows on the Lead at low energy (qwen-asr's
 `split_audio_into_chunks`), runs Qwen3-ASR on each Lead window (cached in `words/asr_<w>s.json`, so
 both inputs align the same text) and the aligner on each window of each input. It writes per input
 `<input>_<w>s_<decode>.json` and `..._respan.json` (after `spread_collapsed`) into
-`work/_smoke/words/` (clip) or `work/_test/<ref id>/words/`. The forward pass is one function
+`work/_smoke/words/` (clip) or `work/_dev/<ref id>/words/`. The forward pass is one function
 (`timestamp_logits`, a copy of `Qwen3ForcedAligner.align`'s input building that keeps the logits at
 the `<timestamp>` slots); the decode is a separate function (`DECODES`). Regression check (`envs/asr/bin/python eval/inspect_logits.py check`): on the clip the copy +
 `argmax_fix` gives exactly the package's `align()` times (Lead and Dry lead, 24/24 Words).
@@ -538,7 +538,7 @@ Tracked in #24.
 
 ## Dev scores of the chosen setup (#22, 2026-12-23)
 
-All 15 separated dev References (13 from #19 + the two `work/_test` songs), `word_within_300ms`
+All 15 separated dev References (13 from #19 + the two `work/_dev` songs), `word_within_300ms`
 (truth-based), Qwen = Qwen3-ForcedAligner + monotonic decode, UltraSinger from
 `eval/runs/20261223-153536_ultrasinger_dev/per_song.csv`. Rows in `eval/word_results.csv`: note "#22 …"
 (difflib matcher), re-scored as note "#25 …" with the LCS matcher (`eval/seqmatch.py`). **The table
