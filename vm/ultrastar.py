@@ -233,8 +233,14 @@ def validate(song: Song) -> list[str]:
 
 def words(song: Song, track: str = "P1") -> list[tuple[str, float, float]]:
     """(word, start_s, end_s) by joining syllables until one ends with a space or a line ends."""
-    out: list[tuple[str, float, float]] = []
+    return [w for ln in line_words(song, track) for w in ln]
+
+
+def line_words(song: Song, track: str = "P1") -> list[list[tuple[str, float, float]]]:
+    """words() per line; a line without a Word gives no entry."""
+    lines = []
     for ln in song.tracks.get(track, []):
+        out: list[tuple[str, float, float]] = []
         cur, t0, t1 = "", None, None
         for n in ln.notes:
             if n.type == "F" and not n.text.strip():
@@ -253,5 +259,8 @@ def words(song: Song, track: str = "P1") -> list[tuple[str, float, float]]:
                 cur, t0 = "", None
         if cur.strip():
             out.append((cur.strip(), t0, t1))
-    # "~" marks a held continuation, not text
-    return [(w.replace("~", ""), a, b) for w, a, b in out if w.replace("~", "").strip()]
+        # "~" marks a held continuation, not text
+        out = [(w.replace("~", ""), a, b) for w, a, b in out if w.replace("~", "").strip()]
+        if out:
+            lines.append(out)
+    return lines

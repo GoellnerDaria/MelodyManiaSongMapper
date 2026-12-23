@@ -656,6 +656,247 @@ longer needed as the non-Latin fallback. That changes the decision recorded on #
 fallback for non-Latin scripts): the #18 ADR should record MMS_FA everywhere. Untested: Korean and
 Chinese References (none on dev with stems), where uroman alone would be used.
 
+## Oracle text: chart lyrics as aligner input (#31, 2026-12-24)
+
+What do the aligners reach with **perfect text**? The Reference `chart.txt` gives the true lyric
+text (the Words `eval/words.py` scores against, syllables joined, with the chart's line breaks;
+Japanese charts are romaji). These are **oracle tests**: s03 never has a chart, so the numbers are
+upper limits for #18/#29, not candidate configs.
+
+- **2a, chart text in the 10 s windows** (`chart10s_…`): the same low-energy 10 s windows and 0.5 s
+  pad as today. Each window gets the chart Words that match its Qwen3-ASR text (LCS,
+  `eval/text_place.py`); unmatched runs between anchors in different windows are cut at the line
+  break nearest the windows' duration share. **No chart time reaches the aligner**
+  (`tests/test_chart_windows.py` shifts GAP and BPM and gets identical windows). Japanese: the
+  ASR text is romanized (`eval/ja_match.py`) and matched by morae, since romaji and MeCab split
+  Words differently; matching romaji Words against Japanese script left one anchor in
+  radwimps-nandemo-nai-ya and piled 1482 letters into one 12 s window.
+  `text_place.place_words` is source-agnostic, for the "LRCLIB text in fixed windows" ticket.
+- **2b, chart lines with chart times** (`chartlines20s_…`, note "oracle, chart line times"): line
+  windows grouped to ≤ 20 s like `eval/line_windows.py build`. Leaks line timing.
+- **Full song** (`chartfull_…`): the whole chart text against the whole audio, one window, no ASR.
+  MMS_FA computes its emission in 30 s pieces with 2 s context for audio over 60 s
+  (`vm/ctc_core.py` `emission_chunks`; a single attention pass over a song does not fit in VRAM;
+  98 % frame-argmax agreement with one pass on a 55 s excerpt, one-off check). Qwen only on songs
+  ≤ 300 s (74 of 84: 73 in the means plus Lilium); the 10 songs over 5 min get ≤ 240 s chunks merged from the 10 s windows, Words placed as in
+  2a (`chartfullchunks240s_…`), reported on their own.
+
+Grid: {Qwen monotonic, MMS_FA} × {Dry lead, Lead}, pad 0.5, `--language ref`, all 84 dev
+References (`eval/chart_windows.py`, then `eval/oracle_text.py run`; tables by
+`eval/oracle_text.py report` / `wer`). 2016 rows in `eval/word_results.csv`, notes `#31 oracle …`.
+Japanese: MMS_FA takes the romaji directly (no uroman/cutlet). Both aligners split Words with
+qwen-asr's processor; its Japanese split (nagisa) keeps the romaji Words (152/152 … 330/332) except
+on radwimps-feat-toaka-suzume, where it breaks "rururu" into letters (312 tokens for 219 Words),
+so that song uses `--language English` (`_langEnglish`); the other 6 use Japanese (table below). Kumiko Noma –
+Lilium (Latin) is kept out of the means (own column): ASR WER 1.0, and with perfect text it still
+reaches only 0.03–0.24.
+
+### Results
+
+#### word_within_300ms, 84 dev References
+
+| setup | aligner | input | songs | song mean | pooled within | unmatched (text) | matched > 300 ms (timing) | Japanese song mean | Lilium |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 s ASR text (current) | Qwen monotonic | Dry lead | 83 | 0.648 | 0.662 | 0.172 | 0.166 | 0.451 | 0.000 |
+| 10 s ASR text (current) | Qwen monotonic | Lead | 83 | 0.628 | 0.642 | 0.172 | 0.186 | 0.437 | 0.000 |
+| 10 s ASR text (current) | MMS_FA | Dry lead | 76 | 0.792 | 0.795 | 0.156 | 0.049 | – | 0.000 |
+| 10 s ASR text (current) | MMS_FA | Lead | 76 | 0.795 | 0.797 | 0.156 | 0.047 | – | 0.000 |
+| LRCLIB lines 20 s (current) | Qwen monotonic | Dry lead | 67 | 0.561 | 0.578 | 0.058 | 0.364 | 0.323 | – |
+| LRCLIB lines 20 s (current) | Qwen monotonic | Lead | 67 | 0.546 | 0.563 | 0.058 | 0.379 | 0.323 | – |
+| LRCLIB lines 20 s (current) | MMS_FA | Dry lead | 63 | 0.696 | 0.708 | 0.046 | 0.246 | – | – |
+| LRCLIB lines 20 s (current) | MMS_FA | Lead | 63 | 0.703 | 0.714 | 0.046 | 0.239 | – | – |
+| 2a chart text in 10 s windows | Qwen monotonic | Dry lead | 83 | 0.708 | 0.719 | 0.005 | 0.276 | 0.649 | 0.027 |
+| 2a chart text in 10 s windows | Qwen monotonic | Lead | 83 | 0.684 | 0.695 | 0.005 | 0.300 | 0.620 | 0.054 |
+| 2a chart text in 10 s windows | MMS_FA | Dry lead | 83 | 0.850 | 0.856 | 0.005 | 0.139 | 0.798 | 0.054 |
+| 2a chart text in 10 s windows | MMS_FA | Lead | 83 | 0.851 | 0.857 | 0.005 | 0.138 | 0.796 | 0.162 |
+| 2b chart lines 20 s (oracle, chart line times) | Qwen monotonic | Dry lead | 83 | 0.714 | 0.720 | 0.005 | 0.275 | 0.754 | 0.135 |
+| 2b chart lines 20 s (oracle, chart line times) | Qwen monotonic | Lead | 83 | 0.700 | 0.707 | 0.005 | 0.288 | 0.741 | 0.108 |
+| 2b chart lines 20 s (oracle, chart line times) | MMS_FA | Dry lead | 83 | 0.872 | 0.872 | 0.005 | 0.123 | 0.914 | 0.162 |
+| 2b chart lines 20 s (oracle, chart line times) | MMS_FA | Lead | 83 | 0.878 | 0.877 | 0.005 | 0.118 | 0.913 | 0.243 |
+| full song, one window | Qwen monotonic | Dry lead | 73 | 0.186 | 0.191 | 0.005 | 0.805 | 0.103 | 0.000 |
+| full song, one window | Qwen monotonic | Lead | 73 | 0.188 | 0.197 | 0.005 | 0.798 | 0.055 | 0.000 |
+| full song, one window | MMS_FA | Dry lead | 83 | 0.821 | 0.812 | 0.005 | 0.183 | 0.910 | 0.081 |
+| full song, one window | MMS_FA | Lead | 83 | 0.821 | 0.816 | 0.005 | 0.179 | 0.909 | 0.135 |
+| full song > 5 min, <= 240 s chunks | Qwen monotonic | Dry lead | 10 | 0.239 | 0.246 | 0.003 | 0.751 | 0.450 | – |
+| full song > 5 min, <= 240 s chunks | Qwen monotonic | Lead | 10 | 0.203 | 0.211 | 0.003 | 0.786 | 0.220 | – |
+
+#### Same songs, song mean
+
+| comparison | aligner | input | songs | A | B | B − A |
+| --- | --- | --- | --- | --- | --- | --- |
+| text gain: 2a vs. 10 s ASR text | Qwen monotonic | Dry lead | 83 | 0.648 | 0.708 | +0.060 |
+| text gain: 2a vs. 10 s ASR text | Qwen monotonic | Lead | 83 | 0.628 | 0.684 | +0.055 |
+| text gain: 2a vs. 10 s ASR text | MMS_FA | Dry lead | 76 | 0.792 | 0.855 | +0.063 |
+| text gain: 2a vs. 10 s ASR text | MMS_FA | Lead | 76 | 0.795 | 0.856 | +0.062 |
+| placement cost: full song vs. 2a | Qwen monotonic | Dry lead | 73 | 0.710 | 0.186 | -0.524 |
+| placement cost: full song vs. 2a | Qwen monotonic | Lead | 73 | 0.685 | 0.188 | -0.497 |
+| placement cost: full song vs. 2a | MMS_FA | Dry lead | 83 | 0.850 | 0.821 | -0.030 |
+| placement cost: full song vs. 2a | MMS_FA | Lead | 83 | 0.851 | 0.821 | -0.030 |
+| chunks (> 5 min, Qwen) vs. 2a | Qwen monotonic | Dry lead | 10 | 0.692 | 0.239 | -0.454 |
+| chunks (> 5 min, Qwen) vs. 2a | Qwen monotonic | Lead | 10 | 0.673 | 0.203 | -0.471 |
+| correct line times: 2b vs. LRCLIB lines | Qwen monotonic | Dry lead | 67 | 0.561 | 0.711 | +0.150 |
+| correct line times: 2b vs. LRCLIB lines | Qwen monotonic | Lead | 67 | 0.546 | 0.696 | +0.150 |
+| correct line times: 2b vs. LRCLIB lines | MMS_FA | Dry lead | 63 | 0.696 | 0.863 | +0.167 |
+| correct line times: 2b vs. LRCLIB lines | MMS_FA | Lead | 63 | 0.703 | 0.869 | +0.166 |
+
+#### Same songs, song mean, non-Japanese only
+
+| comparison | aligner | input | songs | A | B | B − A |
+| --- | --- | --- | --- | --- | --- | --- |
+| text gain: 2a vs. 10 s ASR text | Qwen monotonic | Dry lead | 76 | 0.667 | 0.714 | +0.047 |
+| text gain: 2a vs. 10 s ASR text | Qwen monotonic | Lead | 76 | 0.646 | 0.690 | +0.044 |
+| text gain: 2a vs. 10 s ASR text | MMS_FA | Dry lead | 76 | 0.792 | 0.855 | +0.063 |
+| text gain: 2a vs. 10 s ASR text | MMS_FA | Lead | 76 | 0.795 | 0.856 | +0.062 |
+| placement cost: full song vs. 2a | Qwen monotonic | Dry lead | 68 | 0.720 | 0.193 | -0.527 |
+| placement cost: full song vs. 2a | Qwen monotonic | Lead | 68 | 0.696 | 0.198 | -0.497 |
+| placement cost: full song vs. 2a | MMS_FA | Dry lead | 76 | 0.855 | 0.812 | -0.043 |
+| placement cost: full song vs. 2a | MMS_FA | Lead | 76 | 0.856 | 0.813 | -0.043 |
+| chunks (> 5 min, Qwen) vs. 2a | Qwen monotonic | Dry lead | 8 | 0.659 | 0.186 | -0.473 |
+| chunks (> 5 min, Qwen) vs. 2a | Qwen monotonic | Lead | 8 | 0.639 | 0.199 | -0.440 |
+| correct line times: 2b vs. LRCLIB lines | Qwen monotonic | Dry lead | 63 | 0.576 | 0.712 | +0.136 |
+| correct line times: 2b vs. LRCLIB lines | Qwen monotonic | Lead | 63 | 0.561 | 0.698 | +0.137 |
+| correct line times: 2b vs. LRCLIB lines | MMS_FA | Dry lead | 63 | 0.696 | 0.863 | +0.167 |
+| correct line times: 2b vs. LRCLIB lines | MMS_FA | Lead | 63 | 0.703 | 0.869 | +0.166 |
+
+#### --language of the Japanese charts
+
+| Reference | --language |
+| --- | --- |
+| altima-i-ll-believe-tv | ref |
+| miki-matsubara-mayonaka-no-door-stay-with-me | ref |
+| radwimps-feat-toaka-suzume | English |
+| radwimps-nandemo-nai-ya-movie-ver | ref |
+| radwimps-sparkle | ref |
+| shun-akiyama-baka-mitai | ref |
+| wagakki-band-senbonzakura | ref |
+
+### Text comparison (no alignment)
+
+WER vs. the chart text (`eval/metrics.py` normalization) of the ASR text (`words/asr_10s.json`, all
+windows) and of LRCLIB's synced lines (`words/lrclib.json`); for Japanese charts over morae (below).
+
+<details><summary>Per song (84)</summary>
+
+| Reference | ASR WER | LRCLIB WER |
+| --- | --- | --- |
+| adele-someone-like-you | 0.108 | 0.072 |
+| against-the-current-legends-never-die | 0.123 | 0.148 |
+| altima-i-ll-believe-tv | 0.604 (morae) | – |
+| artemas-i-like-the-way-you-kiss-me | 0.169 | 0.091 |
+| aurora-cure-for-me | 0.212 | 0.035 |
+| billie-eilish-what-was-i-made-for | 0.083 | 0.000 |
+| billy-talent-fallen-leaves | 0.186 | 0.010 |
+| bridgit-mendler-hurricane | 0.175 | – |
+| britney-spears-toxic | 0.704 | 0.073 |
+| chappell-roan-the-subway | 0.202 | 0.188 |
+| coldplay-viva-la-vida | 0.090 | 0.045 |
+| conan-gray-never-ending-song | 0.165 | 0.006 |
+| conan-gray-yours | 0.079 | 0.075 |
+| david-guetta-sia-titanium | 0.137 | 0.042 |
+| disneys-frozen-let-it-go-idina-menzel | 0.022 | – |
+| ed-sheeran-i-see-fire | 0.287 | 0.066 |
+| ed-sheeran-justin-bieber-i-dont-care | 0.160 | 0.089 |
+| epic-the-musical-the-challenge | 0.062 | – |
+| evanescence-bring-me-to-life | 0.347 | 0.279 |
+| frank-sinatra-my-way | 0.021 | 0.017 |
+| fun-carry-on | 0.231 | 0.223 |
+| fun-janelle-monae-we-are-young | 0.046 | 0.006 |
+| giant-rooks-watershed | 0.286 | 0.095 |
+| gracie-abrams-thats-so-true | 0.129 | 0.052 |
+| green-day-21-guns | 0.016 | 0.004 |
+| hozier-too-sweet | 0.051 | 0.129 |
+| imagine-dragons-believer | 0.317 | 0.031 |
+| imagine-dragons-radioactive | 0.152 | 0.287 |
+| imagine-dragons-warriors | 0.092 | 0.141 |
+| israel-kamakawiwo-ole-over-the-rainbow-wonderful-world | 0.222 | – |
+| jj-wasted-love-esc-2025-austria | 0.338 | – |
+| john-legend-all-of-me | 0.024 | 0.009 |
+| joji-slow-dancing-in-the-dark | 0.153 | 0.273 |
+| kansas-carry-on-wayward-son | 0.420 | 0.004 |
+| katy-perry-cozy-little-christmas | 0.202 | 0.474 |
+| katy-perry-feat-skip-marley-chained-to-the-rhythm | 0.226 | 0.204 |
+| katy-perry-hey-hey-hey | 0.175 | 0.191 |
+| kda-ft-madison-beer-and-kim-petras-villain | 0.160 | – |
+| kpop-demon-hunters-huntr-x-golden | 0.239 | – |
+| kpop-demon-hunters-huntr-x-what-it-sounds-like | 0.116 | 0.061 |
+| kumiko-noma-lilium-tv | 1.000 | – |
+| lady-gaga-poker-face | 0.373 | 0.479 |
+| limp-bizkit-behind-blue-eyes | 0.053 | 0.018 |
+| little-big-hypnodancer | 0.641 | 0.172 |
+| marina-and-the-diamonds-how-to-be-a-heartbreaker | 0.140 | 0.099 |
+| marina-and-the-diamonds-primadonna | 0.127 | 0.010 |
+| miki-matsubara-mayonaka-no-door-stay-with-me | 0.605 (morae) | 0.181 (morae) |
+| miracle-of-sound-valhalla-calling | 0.393 | 0.122 |
+| muse-falling-away-with-you | 0.122 | 0.041 |
+| nemo-the-code-esc-2024-switzerland | 0.199 | – |
+| neon-trees-everybody-talks | 0.123 | 0.104 |
+| of-monsters-and-men-little-talks | 0.110 | 0.012 |
+| olivia-rodrigo-drivers-license | 0.048 | 0.062 |
+| olivia-rodrigo-drop-dead | 0.185 | 0.048 |
+| olivia-rodrigo-robert-smith-whats-wrong-with-me | 0.202 | – |
+| olivia-rodrigo-stupid-song | 0.115 | 0.094 |
+| owl-city-fireflies | 0.052 | 0.110 |
+| philipp-poisel-wie-soll-ein-mensch-das-ertragen | 0.354 | 0.111 |
+| radwimps-feat-toaka-suzume | 0.208 (morae) | 0.055 (morae) |
+| radwimps-nandemo-nai-ya-movie-ver | 0.395 (morae) | – |
+| radwimps-sparkle | 0.263 (morae) | 0.577 (morae) |
+| rag-n-bone-man-human | 0.035 | – |
+| rihanna-s-m | 0.314 | 0.105 |
+| sabaton-40-1 | 0.194 | 0.028 |
+| sabrina-carpenter-bed-chem | 0.221 | 0.140 |
+| sabrina-carpenter-manchild | 0.178 | 0.159 |
+| shun-akiyama-baka-mitai | 0.516 (morae) | – |
+| slimane-mon-amour-esc-2024-france | 0.255 | 0.110 |
+| sombr-my-body-isnt-ready | 0.185 | 0.000 |
+| sombr-undressed | 0.189 | 0.000 |
+| survivor-eye-of-the-tiger | 0.193 | 0.050 |
+| taylor-swift-the-fate-of-ophelia | 0.187 | – |
+| taylor-swift-this-is-me-trying | 0.104 | 0.008 |
+| the-greatest-showman-from-now-on | 0.389 | – |
+| thirty-seconds-to-mars-this-is-war | 0.280 | 0.106 |
+| tokio-hotel-automatic | 0.198 | 0.113 |
+| tom-odell-another-love | 0.104 | 0.052 |
+| tommy-cash-espresso-macchiato-esc-2025-estonia | 0.290 | – |
+| tryhardninja-feat-captainsparklez-revenge-minecraft-creeper-song | 0.217 | 0.089 |
+| twenty-ne-pilts-the-line | 0.009 | 0.014 |
+| udo-jurgens-griechischer-wein | 0.050 | 0.025 |
+| wagakki-band-senbonzakura | 0.381 (morae) | 0.149 (morae) |
+| will-i-am-britney-spears-scream-and-shout | 0.202 | 0.152 |
+| wiz-khalifa-ft-charlie-puth-see-you-again | 0.067 | 0.139 |
+| **mean**, word WER (without Lilium and Japanese; ASR 76, LRCLIB 63 songs) | **0.185** | **0.098** |
+| **mean**, mora error rate, Japanese (ASR 7, LRCLIB 4 songs) | **0.425** | **0.241** |
+
+</details>
+
+Word WER mean (without Lilium and the Japanese charts): **ASR 0.185** (76 songs), **LRCLIB 0.098**
+(63 songs). Japanese charts (romaji) against romanized Japanese-script text, error rate over morae:
+ASR 0.425 (7), LRCLIB 0.241 (4). English charts with one hallucinated CJK window in the ASR text
+(britney-spears-toxic, conan-gray-never-ending-song, joji-slow-dancing-in-the-dark) count as word
+WER; the CJK tokens are errors.
+
+### Findings
+
+- **2a vs. today's 10 s config, the text gain:** perfect text removes nearly all unmatched Words
+  (0.156–0.172 → 0.005 pooled), but only 34–40 % of that comes back as Words within 300 ms:
+  MMS_FA +0.063 song mean (0.792 → 0.855 on the same 76 songs), Qwen +0.060 on all 83 (+0.047
+  without the Japanese songs, where it gains most: 0.451 → 0.649). The rest moves to "matched
+  > 300 ms". Likely causes, not checked word by word: the Words the ASR missed are the harder ones
+  to time as well, and the placement puts some of them into a neighbouring window.
+- **Full song vs. 2a, what the windows cost or give:** MMS_FA on the whole song is 0.030 below 2a
+  (0.821 vs. 0.850; −0.043 without Japanese), so the 10 s windows with their ASR anchors are worth
+  a few points even with perfect text, and the placement costs less than it gives. For Japanese
+  the full song is better (0.910 vs. 0.798): there the mora placement is the weak part. **Qwen
+  collapses on a whole song** (0.186; 0.80 of the Words matched but > 300 ms) and on 240 s chunks
+  (0.239 on the 10 long songs, vs. 0.692 in 2a): Qwen3-ForcedAligner needs short windows.
+- **2b vs. the LRCLIB line windows, what correct line times would give:** +0.150 (Qwen) and +0.167
+  (MMS_FA) on the songs with LRCLIB lines, to 0.711 / 0.863. Correct times plus correct text make
+  line windows the best MMS_FA setup (0.872 / 0.878 on 83 songs) but only 0.013–0.019 above 2a on
+  non-Japanese songs; LRCLIB's own line times (−20 … −58 s shifts, #26) are what loses today.
+- **Does Qwen gain more than MMS_FA from perfect text? (input for #29)** No. Without the
+  Japanese songs Qwen gains +0.047, MMS_FA +0.063, and the gap stays (2a: 0.714 vs. 0.855; 2b:
+  0.710 vs. 0.868). Qwen's loss is timing, not text: pooled "matched > 300 ms" is 0.28–0.30 for
+  Qwen and 0.12–0.14 for MMS_FA with perfect text. Better text does not make Qwen competitive.
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair

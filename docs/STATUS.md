@@ -195,6 +195,16 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   respan lists scored for the first time (identical to the plain lists), and 17 songs confirmed without
   LRCLIB lyrics (13 × 404, 3 other version, 1 unsynced: listed in the report as needing an override).
   A second `--run` does nothing.
+- **2026-12-24, #31 (oracle text, part of #11):** chart lyrics as aligner input on all 84 dev
+  References (`eval/chart_windows.py`, `eval/text_place.py`, `eval/oracle_text.py`; write-up in
+  `docs/forced-aligner-zero-length.md`). Song mean `word_within_300ms`, Dry lead: perfect text in
+  the 10 s windows (2a) gives MMS_FA 0.850 (+0.063 on the 76 songs of the current row) and Qwen
+  0.708 (+0.060; +0.047 without Japanese); chart line times (2b, oracle) MMS_FA 0.872, Qwen 0.714;
+  the whole song in one window MMS_FA 0.821, Qwen 0.186 (Qwen needs short windows). Qwen does not
+  gain more than MMS_FA from perfect text (input for #29). WER vs. chart: ASR 0.185, LRCLIB 0.098
+  (Japanese, over morae: 0.425 / 0.241).
+  MMS_FA computes emissions in 30 s pieces above 60 s (`vm/ctc_core.py` `emission_chunks`).
+  Oracle outputs are experiments: `eval/refresh.py` does not track them.
 
 ## Machine notes (2026-12-11)
 

@@ -28,11 +28,13 @@ import torch
 import torchaudio
 from torchaudio.pipelines import MMS_FA
 
-from vm.ctc_core import core_frames, mask_outside_core, min_frames
+from vm.ctc_core import core_frames, emission_chunks, mask_outside_core, min_frames
 from vm.paths import models_dir
 
 SR = MMS_FA.sample_rate   # 16 kHz
 WEIGHTS = "torchaudio/mms_fa/model.pt"
+HOP = 320                 # wav2vec2 frame hop in samples at 16 kHz (20 ms)
+LONG_S, CHUNK_S, CONTEXT_S = 60, 30, 2   # emission in pieces above LONG_S (whole multiples of HOP)
 
 
 class MmsAligner:
@@ -67,6 +69,18 @@ class MmsAligner:
         self.aligner = MMS_FA.get_aligner()
         self.device = device
 
+    def emission(self, wave: torch.Tensor) -> torch.Tensor:
+        """[1, frames, classes]. Audio over LONG_S (a full song, #31) is run in CHUNK_S pieces with
+        CONTEXT_S of context per side (vm/ctc_core.py emission_chunks): one attention pass over a
+        whole song does not fit in VRAM. Windows up to LONG_S take one pass, as before."""
+        if wave.size(1) <= LONG_S * SR:
+            return self.model(wave)[0]
+        parts = []
+        for c0, c1, k0, k1 in emission_chunks(wave.size(1), CHUNK_S * SR, CONTEXT_S * SR, HOP):
+            em, _ = self.model(wave[:, c0:c1])
+            parts.append(em[:, k0:k1])
+        return torch.cat(parts, dim=1)
+
     def normalize(self, word: str) -> str:
         s = unicodedata.normalize("NFKD", word.lower().replace("’", "'"))
         return "".join(ch for ch in s if ch in self.dictionary and ch != "-")
@@ -77,7 +91,7 @@ class MmsAligner:
         """(start s, end s, confidence) per Word, relative to the audio, inside core."""
         wave = torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32)).unsqueeze(0)
         wave = torchaudio.functional.resample(wave, sr, SR).to(self.device)
-        emission, _ = self.model(wave)
+        emission = self.emission(wave)
         text = self._romanize(word_list) if self._romanize else word_list
         norm = [self.normalize(w) for w in text]
         keep = [i for i, w in enumerate(norm) if w]

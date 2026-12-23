@@ -44,6 +44,12 @@ def group_lines(lines: list[tuple[float, str]], cap_s: float, duration_s: float,
         nxt = lines[k + 1][0] if k + 1 < len(lines) else duration_s
         if text:
             spans.append((t, min(nxt, t + max_line_s, duration_s), text))
+    return group_spans(spans, cap_s, pre_s)
+
+
+def group_spans(spans: list[tuple[float, float, str]], cap_s: float, pre_s: float = 0.0) -> list[dict]:
+    """Lines (start, end, text) in order -> windows {"start", "end", "text"} of at most cap_s (unless
+    one line is longer); each window starts pre_s before its first line, touching windows share that cut."""
     groups: list[list[tuple[float, float, str]]] = []
     for sp in spans:
         if groups and sp[1] - groups[-1][0][0] <= cap_s:

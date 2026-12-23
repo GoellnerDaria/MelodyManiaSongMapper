@@ -39,3 +39,19 @@ def min_frames(tokens: list[list[int]]) -> int:
     equal adjacent tokens (also across a Word boundary)."""
     flat = [t for word in tokens for t in word]
     return len(flat) + sum(a == b for a, b in zip(flat, flat[1:]))
+
+
+def emission_chunks(n: int, chunk: int, context: int, hop: int) -> list[tuple[int, int, int, int | None]]:
+    """Plan for computing a CTC emission over n samples in pieces (a full song is too long for one
+    attention pass): per piece (context start, context end, first kept frame, last kept frame or
+    None for the end). Piece k covers samples [k * chunk, (k + 1) * chunk) plus context on both
+    sides; frame f of a piece starts at sample context start + f * hop, so the kept frames tile the
+    audio once. chunk and context must be multiples of hop."""
+    if chunk % hop or context % hop:
+        raise ValueError("chunk and context must be multiples of hop")
+    plan = []
+    for s0 in range(0, n, chunk):
+        s1 = min(n, s0 + chunk)
+        c0, c1 = max(0, s0 - context), min(n, s1 + context)
+        plan.append((c0, c1, (s0 - c0) // hop, None if s1 == n else (s1 - c0) // hop))
+    return plan

@@ -124,6 +124,25 @@ def word_splitter():
     return Qwen3ForceAlignProcessor()
 
 
+# --- text sources ----------------------------------------------------------------------------
+# --text sources read from words/ (everything but asr), and the script that writes them
+FILE_TEXTS = {"lines": "eval/line_windows.py fetch/build", "chart": "eval/chart_windows.py",
+              "chartlines": "eval/chart_windows.py", "chartfull": "eval/chart_windows.py",
+              "chartfullchunks": "eval/chart_windows.py"}
+
+
+def text_file_of(text: str, window: float) -> str:
+    """words/<file> of a text source: chartfull has one window, so no length in its name."""
+    return "chartfull.json" if text == "chartfull" else f"{text}_{window:g}s.json"
+
+
+def window_base(text: str, window: float) -> str:
+    """Start of the window name: 10s (asr), lines20s, chart10s, chartlines20s, chartfull, ..."""
+    if text == "chartfull":
+        return "chartfull"
+    return ("" if text == "asr" else text) + f"{window:g}s"
+
+
 # --- windows + ASR ---------------------------------------------------------------------------
 def windows(lead: np.ndarray, sr: int, window_s: float) -> list[tuple[int, int]]:
     """(start, end) sample ranges cut at low energy on the Lead."""
@@ -231,9 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--songs", nargs="+", default=DEFAULT_SONGS)
     ap.add_argument("--inputs", nargs="+", choices=list(INPUTS), default=list(INPUTS))
     ap.add_argument("--window", type=float, default=30.0, help="max window length, s")
-    ap.add_argument("--text", choices=["asr", "lines"], default="asr",
+    ap.add_argument("--text", choices=["asr", *FILE_TEXTS], default="asr",
                     help="asr: low-energy windows + Qwen3-ASR text; lines: LRCLIB line windows + "
-                         "lyric text (words/lines_<window>s.json from eval/line_windows.py)")
+                         "lyric text (words/lines_<window>s.json from eval/line_windows.py); "
+                         "chart, chartlines, chartfull, chartfullchunks: oracle chart text (#31, "
+                         "eval/chart_windows.py; chartfull ignores --window)")
     ap.add_argument("--pad", type=float, default=0.0, help="real neighbouring audio per side, s")
     ap.add_argument("--aligner", choices=["qwen", "mms_fa"], default="qwen",
                     help="mms_fa: torchaudio's CTC aligner (#17); --decode/--floor do not apply")
@@ -262,15 +283,15 @@ def main(argv: list[str] | None = None) -> int:
             if not (song_dir(song) / INPUTS[inp]).is_file():
                 smoke.fail(f"{song_dir(song) / INPUTS[inp]} missing: run the sep chain on {song} first")
 
-    text_file = f"{'asr' if args.text == 'asr' else 'lines'}_{args.window:g}s.json"
+    text_file = text_file_of(args.text, args.window)
     aligner_pin = smoke.model_pin(smoke.ALIGNER_REPO) if args.aligner == "qwen" else \
         mms_pin()
-    if args.text == "lines":
+    if args.text in FILE_TEXTS:
         texts = {}
         for s in args.songs:
             path = song_dir(s) / "words" / text_file
             if not path.is_file():
-                smoke.fail(f"{path} missing: run eval/line_windows.py fetch/build on {s} first")
+                smoke.fail(f"{path} missing: run {FILE_TEXTS[args.text]} on {s} first")
             texts[s] = json.loads(path.read_text())
     else:
         t0 = time.time()
@@ -287,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
             lang = ref_language(s) if args.language == "ref" else args.language
             texts[s] = {**texts[s], "language_override": lang, "windows": [
                 {**w, "language": lang} if w["text"] else w for w in texts[s]["windows"]]}
-    window_name = ("lines" if args.text == "lines" else "") + f"{args.window:g}s" + \
+    window_name = window_base(args.text, args.window) + \
         (f"_pad{args.pad:g}" if args.pad else "") + (f"_lang{args.language}" if args.language else "")
 
     t0 = time.time()
