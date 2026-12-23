@@ -111,15 +111,25 @@ def truth_from_chart(path: str | Path) -> tuple[list[tuple[str, float, None]], s
     return [(word, a, None) for word, a, _ in us.words(song)], metrics.lang_code(song)
 
 
-def truth_for(song: str, cfg: dict | None = None) -> tuple[list[tuple], str]:
-    """Ground truth of a harness song: the clip's hand labels or a Reference's chart."""
+LABELS = "words.TextGrid"   # finished hand labels of a Reference (#28, eval/chart_textgrid.py)
+
+
+def truth_for(song: str, cfg: dict | None = None, with_source: bool = False):
+    """Ground truth of a harness song: the clip's hand labels (#12), a Reference's finished hand
+    labels (eval/refs/<id>/words.TextGrid, #28; starts and ends), else the Reference's chart
+    (onsets only). Returns (truth, lang), plus the source name if with_source."""
     if song == CLIP:
         cfg = cfg or load_config()
         path = ROOT / cfg["eval"]["fixture_words"]
         if not path.is_file():
             raise FileNotFoundError(f"{path} missing: no hand labels for the clip (#12)")
-        return truth_from_textgrid(path), "en"
-    return truth_from_chart(REFS / song / "chart.txt")
+        truth, lang, source = truth_from_textgrid(path), "en", "hand labels"
+    else:
+        truth, lang = truth_from_chart(REFS / song / "chart.txt")
+        source = "chart"
+        if (REFS / song / LABELS).is_file():
+            truth, source = truth_from_textgrid(REFS / song / LABELS), "hand labels"
+    return (truth, lang, source) if with_source else (truth, lang)
 
 
 # --- CLI -------------------------------------------------------------------------------------
@@ -135,10 +145,11 @@ def score_file(path: Path) -> dict:
     data = json.loads(path.read_text())
     if "words" not in data or "song" not in data:
         raise FileNotFoundError("not a harness word list (no 'song'/'words')")
-    truth, lang = truth_for(data["song"])
+    truth, lang, source = truth_for(data["song"], with_source=True)
     m = word_metrics(truth, data["words"], lang)
     setup = {k: data.get(k) for k in SETUP_KEYS}
-    out = {"file": str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path), **setup, **m}
+    out = {"file": str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path), **setup,
+           "truth": source, **m}
     path.with_suffix(".score.json").write_text(json.dumps(out, indent=2) + "\n")
     return out
 
