@@ -8,6 +8,13 @@ Text: MMS_FA's dictionary is lowercase a-z plus "'". Words are lowercased and ac
 (NFKD); MMS_FA expects uroman for non-Latin scripts, which is not installed, so this module only
 serves Latin-script songs. A Word with no letter left (e.g. "2") is not aligned and gets a
 zero-length span at the previous Word's end.
+
+Core (#20): the window is padded with real neighbouring audio (#16), but Words must lie in the
+window itself (the core). core="mask" (default) lets frames outside the core emit only blank
+(vm/ctc_core.py), so the CTC path keeps every Word inside it; core="clamp" (the #17 behaviour)
+aligns on the whole padded window and clamps afterwards, which collapses a Word placed in the
+padding onto the core's edge. If the core has fewer frames than the text needs, mask falls back to
+clamp for that window (counted in fallbacks).
 """
 from __future__ import annotations
 
@@ -18,6 +25,7 @@ import torch
 import torchaudio
 from torchaudio.pipelines import MMS_FA
 
+from vm.ctc_core import core_frames, mask_outside_core, min_frames
 from vm.paths import models_dir
 
 SR = MMS_FA.sample_rate   # 16 kHz
@@ -25,7 +33,11 @@ WEIGHTS = "torchaudio/mms_fa/model.pt"
 
 
 class MmsAligner:
-    def __init__(self, device: str = "cuda"):
+    def __init__(self, device: str = "cuda", core: str = "mask"):
+        if core not in ("mask", "clamp"):
+            raise ValueError(f"core must be mask or clamp, not {core!r}")
+        self.core = core
+        self.fallbacks = 0   # windows where mask fell back to clamp (core too short for the text)
         path = models_dir() / WEIGHTS
         if not path.is_file():
             raise FileNotFoundError(f"{path} missing: run setup/download_models.sh")
@@ -44,7 +56,7 @@ class MmsAligner:
     @torch.inference_mode()
     def align_window(self, audio: np.ndarray, sr: int, word_list: list[str],
                      core: tuple[float, float]) -> list[tuple[float, float, float | None]]:
-        """(start s, end s, confidence) per Word, relative to the audio, clamped to core."""
+        """(start s, end s, confidence) per Word, relative to the audio, inside core."""
         wave = torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32)).unsqueeze(0)
         wave = torchaudio.functional.resample(wave, sr, SR).to(self.device)
         emission, _ = self.model(wave)
@@ -52,9 +64,18 @@ class MmsAligner:
         keep = [i for i, w in enumerate(norm) if w]
         out: list[tuple[float, float, float | None]] = [(0.0, 0.0, None)] * len(word_list)
         if keep:
-            spans = self.aligner(emission[0], self.tokenizer([norm[i] for i in keep]))
+            tokens = self.tokenizer([norm[i] for i in keep])
             frame_s = wave.size(1) / emission.size(1) / SR
-            for i, sp in zip(keep, spans):
+            em = emission[0]
+            if self.core == "mask":
+                first, last = core_frames(core, frame_s, em.size(0))
+                if last - first >= min_frames(tokens):
+                    em = torch.from_numpy(mask_outside_core(
+                        em.float().cpu().numpy(), first, last, self.dictionary["-"])).to(em.device)
+                else:
+                    self.fallbacks += 1
+            spans = self.aligner(em, tokens)
+            for i, sp in zip(keep, spans):   # mask: inside the core already; clip only rounds
                 a = float(np.clip(sp[0].start * frame_s, *core))
                 b = float(np.clip(sp[-1].end * frame_s, *core))
                 conf = float(np.mean([t.score for t in sp]))

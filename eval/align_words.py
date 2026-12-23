@@ -217,6 +217,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pad", type=float, default=0.0, help="real neighbouring audio per side, s")
     ap.add_argument("--aligner", choices=["qwen", "mms_fa"], default="qwen",
                     help="mms_fa: torchaudio's CTC aligner (#17); --decode/--floor do not apply")
+    ap.add_argument("--mms-core", choices=["mask", "clamp"], default="mask",
+                    help="mms_fa: keep Words in the window core by masking the padding (#20) or by "
+                         "clamping afterwards (#17)")
     ap.add_argument("--decode", choices=list(DECODES), default="argmax_fix")
     ap.add_argument("--floor", type=float, default=None,
                     help="monotonic decode: per-slot log-prob floor (cost cap); default none")
@@ -227,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     opts = {"min_word_ms": min_word_ms, "floor": args.floor}
     decode_name = args.decode + (f"_floor{args.floor:g}" if args.floor is not None else "")
     if args.aligner == "mms_fa":
-        decode_name = "mms_fa"
+        decode_name = "mms_fa" + ("_clamp" if args.mms_core == "clamp" else "")
     for song in args.songs:
         for inp in ["lead", *args.inputs]:
             if not (song_dir(song) / INPUTS[inp]).is_file():
@@ -263,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
             align_window = qwen_window_aligner(aligner, args.decode, opts)
         else:
             import ctc_align
-            aligner = ctc_align.MmsAligner()
+            aligner = ctc_align.MmsAligner(core=args.mms_core)
             align_window = mms_window_aligner(aligner, word_splitter().encode_timestamp)
         try:
             for song in args.songs:
@@ -274,6 +277,8 @@ def main(argv: list[str] | None = None) -> int:
                         "qwen_asr": version("qwen-asr"),
                         "dtype": "bfloat16" if args.aligner == "qwen" else "float32"})
         finally:
+            if args.aligner == "mms_fa" and aligner.fallbacks:
+                print(f"MMS_FA core mask fell back to clamping in {aligner.fallbacks} windows")
             del aligner, align_window
             smoke.release()
     print(f"Aligner ({aligner_pin['model']}): {time.time() - t0:.1f} s incl. loading; "

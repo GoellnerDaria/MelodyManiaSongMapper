@@ -406,7 +406,7 @@ bundle (deprecated upstream, not removed). Weights: `$VM_MODELS/torchaudio/mms_f
 URL + SHA-256 in `setup/PINS.md` (CC-BY-NC-4.0, personal use); `vm/models.py` now accepts a direct
 URL in the repo column. `eval/ctc_align.py` runs it per window (resampled to 16 kHz, `with_star=False`,
 20 ms frames) on **the same Words** as Qwen (qwen-asr's word split), the same windows, text and
-padding; times are clamped to the window's core. `align_words.py --aligner mms_fa`.
+padding; times were clamped to the window's core (masked since #20). `align_words.py --aligner mms_fa`.
 
 Text: MMS_FA's dictionary is a–z and `'`; Words are lowercased with accents stripped. Non-Latin text
 needs uroman, which is **not installed**: the harness songs are all English, so this was not tested.
@@ -450,6 +450,41 @@ Clip offsets (hand-labelled ends), offset MAE: Dry lead 407 → 131 ms, Lead 623
   Japanese natively), and Words MMS_FA can't spell (digits; none on these songs). No combination per Word: on these songs
   there is no Word class where Qwen is better, so a confidence-based mix has nothing to win yet.
 - Licence: CC-BY-NC-4.0, same as becruily deux already in the chain (personal use).
+
+## MMS_FA: Words stay in the window core (#20, 2026-12-23)
+
+The zero-length Words of the CTC baseline were Words CTC put in the padding, clamped onto the core's
+edge afterwards. Now the emission is masked instead (`vm/ctc_core.py`, unit-tested): frames outside
+the core may only emit blank, so the CTC path itself keeps every token (≥ 1 frame each) inside the
+core. If a core had fewer frames than the text needs (one per token plus a blank between repeats),
+the window would fall back to clamping; that never happened here. `align_words.py --aligner mms_fa`
+now masks by default (word lists `..._mms_fa.json`); `--mms-core clamp` reproduces #17
+(`..._mms_fa_clamp.json`). The `mms_fa` rows of #17 in `eval/word_results.csv` are clamp results.
+
+The second option of the ticket (clamp, then give a collapsed Word one 20 ms frame from its
+neighbour) was not built: masking already removes every zero-length Word without losing score.
+
+| Song | Input | Windows | zero-length, clamp → mask | `word_within_300ms`, clamp → mask | onset MAE, clamp → mask |
+|---|---|---|---|---|---|
+| clip | Dry lead | whole clip, ASR text | 0 → 0 | 0.958 → 0.958 | 74.5 → 74.5 ms |
+| clip | Lead | whole clip, ASR text | 0 → 0 | 1.000 → 1.000 | 61.2 → 61.2 ms |
+| clip | Dry lead | fixed 10 s + 0.5 s pad | 0 → 0 | 0.875 → 0.875 | 81.5 → 81.5 ms |
+| clip | Lead | fixed 10 s + 0.5 s pad | 0 → 0 | 0.833 → 0.833 | 97.0 → 97.0 ms |
+| Viva la vida | Dry lead | fixed 10 s + 0.5 s pad | 0 → 0 | 0.910 → 0.910 | 73.6 → 73.7 ms |
+| Viva la vida | Lead | fixed 10 s + 0.5 s pad | 0 → 0 | 0.914 → 0.914 | 70.9 → 71.0 ms |
+| Viva la vida | Dry lead | lines ≤ 20 s + 0.5 s pad | 0 → 0 | 0.934 → 0.934 | 68.7 → 68.0 ms |
+| Viva la vida | Lead | lines ≤ 20 s + 0.5 s pad | 0 → 0 | 0.934 → 0.934 | 67.6 → 67.0 ms |
+| What It Sounds Like | Dry lead | fixed 10 s + 0.5 s pad | **5 → 0** | 0.882 → 0.882 | 53.6 → 52.6 ms |
+| What It Sounds Like | Lead | fixed 10 s + 0.5 s pad | **5 → 0** | 0.886 → 0.886 | 52.5 → 51.6 ms |
+| What It Sounds Like | Dry lead | lines ≤ 20 s + 0.5 s pad | 0 → 0 | 0.899 → 0.899 | 387.5 → 387.5 ms |
+| What It Sounds Like | Lead | lines ≤ 20 s + 0.5 s pad | **1 → 0** | 0.895 → **0.899** | 286.5 → 285.4 ms |
+
+- Masking never scores worse; it fixes the edge Words and moves a few onsets by one or two frames.
+- The large onset MAE on What It Sounds Like with line windows is the backing-vocal section noted in
+  #17 (text matched to the wrong repeat), not timing.
+- Side note: on the clip, fixed 10 s windows score below the whole 20 s clip as one window (Dry lead
+  0.875 vs. 0.958): a cut at 10 s with Qwen3-ASR text per piece. With LRCLIB line windows this
+  fallback is not used.
 
 ## Status
 
