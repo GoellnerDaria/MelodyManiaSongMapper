@@ -517,6 +517,11 @@ Qwen3-ASR text, fixed 10 s + 0.5 s pad windows, Qwen + monotonic decode:
 | Sparkle | Dry lead | 0.730 | 0.560 | 0.767 | 85 ms |
 | Sparkle | Lead | 0.730 | 0.527 | 0.723 | 84 ms |
 
+These runs used Qwen3-ASR's language tag, which was "English" (#22), so qwen-asr split the kanji one
+per Word; with the Japanese split (`--language ref`, #22) the Dry lead rises to 0.429 / 0.688. Their
+word lists were overwritten by the #22 runs before the `_lang` suffix existed; the rows stay in
+`eval/word_results.csv`.
+
 Where the share is still low, the text is the reason: Qwen3-ASR sometimes switches language
 mid-song: on Senbonzakura it outputs English lines ("Sealed in the sky far from the ground …", the
 meaning of the verse, not its sound), on Sparkle romaji lines. Romaji lines still match (cutlet
@@ -545,27 +550,29 @@ All 15 separated dev References (13 from #19 + the two `work/_test` songs), `wor
   picks its word split by that tag: Japanese text was split one kanji per Word instead of into
   morphemes. Latin-script text splits the same either way. s02 can't take the language from
   Qwen3-ASR's tag on singing.
-- Zero-length Words: **0** in all 112 word lists.
+- Zero-length Words: **0** in all 112 word lists (per song in `eval/word_results.csv`, as is
+  `truth_matched_share` for every column). Word lists of a `--language` run carry `_lang<value>` in
+  their window name (here `..._pad0.5_langref_...`), so they don't overwrite a run without it.
 
-| Song | MMS_FA lines, Dry lead | MMS_FA lines, Lead | Qwen lines, Dry lead | Qwen lines, Lead | MMS_FA 10 s, Dry lead | MMS_FA 10 s, Lead | Qwen 10 s, Dry lead | UltraSinger | matched share (lines, Dry lead) |
-|---|---|---|---|---|---|---|---|---|---|
-| billie-eilish-what-was-i-made-for | 0.827 | 0.839 | 0.524 | 0.506 | 0.792 | 0.809 | 0.524 | 0.667 | 0.994 |
-| imagine-dragons-believer | 0.668 | 0.712 | 0.603 | 0.625 | 0.678 | 0.683 | 0.639 | 0.639 | 0.969 |
-| imagine-dragons-radioactive | 0.794 | 0.785 | 0.664 | 0.614 | 0.830 | 0.839 | 0.664 | 0.718 | 0.892 |
-| olivia-rodrigo-drivers-license | 0.938 | 0.930 | 0.767 | 0.726 | 0.905 | 0.924 | 0.781 | 0.902 | 0.978 |
-| hozier-too-sweet | 0.939 | 0.949 | 0.817 | 0.785 | 0.958 | 0.961 | 0.878 | 0.717 | 1.000 |
-| frank-sinatra-my-way | 0.946 | 0.942 | 0.955 | 0.942 | 0.938 | 0.938 | 0.934 | 0.851 | 0.984 |
-| evanescence-bring-me-to-life | 0.794 | 0.782 | 0.275 | 0.282 | 0.721 | 0.710 | 0.286 | 0.618 | 0.977 |
-| john-legend-all-of-me | 0.973 | 0.988 | 0.846 | 0.823 | 0.962 | 0.970 | 0.867 | 0.837 | 0.991 |
-| philipp-poisel-wie-soll-ein-mensch-das-ertragen | 0.820 | 0.825 | 0.751 | 0.751 | 0.598 | 0.598 | 0.513 | 0.413 | 0.873 |
-| udo-jurgens-griechischer-wein | 0.983 | 0.983 | 0.921 | 0.884 | 0.942 | 0.946 | 0.888 | 0.896 | 0.983 |
-| slimane-mon-amour-esc-2024-france | 0.140 | 0.130 | 0.140 | 0.140 | 0.150 | 0.150 | 0.145 | 0.785 | 0.481 |
-| coldplay-viva-la-vida | 0.934 | 0.934 | 0.879 | 0.834 | 0.910 | 0.913 | 0.869 | 0.872 | 0.958 |
-| kpop-demon-hunters-huntr-x-what-it-sounds-like | 0.899 | 0.899 | 0.825 | 0.737 | 0.882 | 0.886 | 0.825 | 0.915 | 0.996 |
-| wagakki-band-senbonzakura | – | – | 0.047 | 0.047 | – | – | 0.429 | 0.000 | 0.901 |
-| radwimps-sparkle | – | – | 0.000 | 0.000 | – | – | 0.688 | 0.000 | 0.309 |
-| **mean, 13 Latin-script** | 0.820 | 0.823 | 0.690 | 0.665 | 0.790 | 0.795 | 0.678 | 0.756 | |
-| **mean, 2 Japanese** | – | – | 0.024 | 0.024 | – | – | 0.559 | 0.000 | |
+| Song | MMS_FA lines, Dry lead | MMS_FA lines, Lead | Qwen lines, Dry lead | Qwen lines, Lead | MMS_FA 10 s, Dry lead | MMS_FA 10 s, Lead | Qwen 10 s, Dry lead | Qwen 10 s, Lead | UltraSinger | matched share (lines, Dry lead) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| billie-eilish-what-was-i-made-for | 0.827 | 0.839 | 0.524 | 0.506 | 0.792 | 0.809 | 0.524 | 0.500 | 0.667 | 0.994 |
+| imagine-dragons-believer | 0.668 | 0.712 | 0.603 | 0.625 | 0.678 | 0.683 | 0.639 | 0.632 | 0.639 | 0.969 |
+| imagine-dragons-radioactive | 0.794 | 0.785 | 0.664 | 0.614 | 0.830 | 0.839 | 0.664 | 0.587 | 0.718 | 0.892 |
+| olivia-rodrigo-drivers-license | 0.938 | 0.930 | 0.767 | 0.726 | 0.905 | 0.924 | 0.781 | 0.717 | 0.902 | 0.978 |
+| hozier-too-sweet | 0.939 | 0.949 | 0.817 | 0.785 | 0.958 | 0.961 | 0.878 | 0.846 | 0.717 | 1.000 |
+| frank-sinatra-my-way | 0.946 | 0.942 | 0.955 | 0.942 | 0.938 | 0.938 | 0.934 | 0.921 | 0.851 | 0.984 |
+| evanescence-bring-me-to-life | 0.794 | 0.782 | 0.275 | 0.282 | 0.721 | 0.710 | 0.286 | 0.286 | 0.618 | 0.977 |
+| john-legend-all-of-me | 0.973 | 0.988 | 0.846 | 0.823 | 0.962 | 0.970 | 0.867 | 0.825 | 0.837 | 0.991 |
+| philipp-poisel-wie-soll-ein-mensch-das-ertragen | 0.820 | 0.825 | 0.751 | 0.751 | 0.598 | 0.598 | 0.513 | 0.518 | 0.413 | 0.873 |
+| udo-jurgens-griechischer-wein | 0.983 | 0.983 | 0.921 | 0.884 | 0.942 | 0.946 | 0.888 | 0.888 | 0.896 | 0.983 |
+| slimane-mon-amour-esc-2024-france | 0.140 | 0.130 | 0.140 | 0.140 | 0.150 | 0.150 | 0.145 | 0.140 | 0.785 | 0.481 |
+| coldplay-viva-la-vida | 0.934 | 0.934 | 0.879 | 0.834 | 0.910 | 0.913 | 0.869 | 0.844 | 0.872 | 0.958 |
+| kpop-demon-hunters-huntr-x-what-it-sounds-like | 0.899 | 0.899 | 0.825 | 0.737 | 0.882 | 0.886 | 0.825 | 0.755 | 0.915 | 0.996 |
+| wagakki-band-senbonzakura | – | – | 0.047 | 0.047 | – | – | 0.429 | 0.406 | 0.000 | 0.901 |
+| radwimps-sparkle | – | – | 0.000 | 0.000 | – | – | 0.688 | 0.675 | 0.000 | 0.309 |
+| **mean, 13 Latin-script** | 0.820 | 0.823 | 0.690 | 0.665 | 0.790 | 0.795 | 0.678 | 0.651 | 0.756 | |
+| **mean, 2 Japanese** | – | – | 0.024 | 0.024 | – | – | 0.559 | 0.540 | 0.000 | |
 
 ### Where MMS_FA loses (to Qwen or UltraSinger)
 

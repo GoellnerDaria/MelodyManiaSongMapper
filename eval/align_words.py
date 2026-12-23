@@ -279,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
             texts[s] = {**texts[s], "language_override": lang, "windows": [
                 {**w, "language": lang} if w["text"] else w for w in texts[s]["windows"]]}
     window_name = ("lines" if args.text == "lines" else "") + f"{args.window:g}s" + \
-        (f"_pad{args.pad:g}" if args.pad else "")
+        (f"_pad{args.pad:g}" if args.pad else "") + (f"_lang{args.language}" if args.language else "")
 
     t0 = time.time()
     with Peak() as pk:

@@ -9,7 +9,8 @@ karaoke split, dereverb) into work/_test/<id>/. A song whose outputs all exist i
 model by model, and MSST's demix already runs long songs in chunks.
 
 Per song, 01_separate.json records peak VRAM and runtime per model. At the end one summary row per
-model ("<model> (full songs, #19)": peak maxima, summed runtime and audio over the given songs) goes
+model ("<model> (full songs, #19)": peak maxima, summed runtime and audio over every song in
+work/_test with a 01_separate.json) goes
 to setup/VRAM.md, and the Lead energy share of every given song is printed, flagged below
 config.toml [s01] lead_energy_warn (flagged, not dropped). Exit 1 if any song failed.
 
@@ -115,8 +116,8 @@ def main(argv: list[str] | None = None) -> int:
             "vocal_models": [m.key for m in models], "overlap": overlap,
             "runs": [r.__dict__ for r in runs], "date": date.today().isoformat()}, indent=2) + "\n")
 
-    done = [r for r in args.refs if (TEST_DIR / r / SIDECAR).is_file()]
-    songs = [json.loads((TEST_DIR / r / SIDECAR).read_text())["runs"] for r in done]
+    # summary over every separated song, not only the ids of this call (a subset must not shrink it)
+    songs = [json.loads(p.read_text())["runs"] for p in sorted(TEST_DIR.glob(f"*/{SIDECAR}"))]
     for row in summarize(songs):
         record_vram(VRAM_DOC, {"env": "sep", "model": f"{row['model']} (full songs, #19)",
                                "torch_peak_mib": row["torch_peak_mib"],

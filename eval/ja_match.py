@@ -1,4 +1,7 @@
-"""Match romaji Reference Words to Japanese-script estimate Words (#21), root env.
+"""Match romaji Reference Words to Japanese-script estimate Words (#21).
+
+Root env (eval/words.py) and asr env (eval/ctc_align.py: word_romaji for MMS_FA, #23); needs cutlet,
+fugashi and unidic-lite, pinned in both (uv.lock, setup/asr.requirements.txt).
 
 The Japanese Reference charts are USDB-style romaji ("Mada kono sekai wa"), while Qwen3-ASR and
 LRCLIB give kana/kanji, split into morphemes by qwen-asr ("まだ", "この", "世界", "は"). Token matching
@@ -112,7 +115,7 @@ def match_onsets(truth: list[str], est: list[dict], romanizer: Romanizer
     """(truth Word index, estimate Word index, onset estimate s) per paired truth Word, and the
     number of truth Words (the denominator of word_within_300ms)."""
     t_seq, t_first = [], []
-    for k, text in enumerate(truth):
+    for text in truth:
         ms = morae(text)
         t_first.append(len(t_seq) if ms else None)
         t_seq += ms
