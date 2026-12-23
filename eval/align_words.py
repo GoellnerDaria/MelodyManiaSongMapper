@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import time
 import tomllib
@@ -42,6 +43,7 @@ import asr as smoke  # noqa: E402  (setup/smoke/asr.py: model_pin, read_mono, LO
 import asr_checks as ac  # noqa: E402
 from peak import Peak  # noqa: E402  (setup/smoke/peak.py)
 from vm import monotonic  # noqa: E402
+from vm import ultrastar as us  # noqa: E402
 from vm.models import read_pins  # noqa: E402
 
 CLIP = "clip"
@@ -110,13 +112,12 @@ def mms_pin() -> dict:
 
 
 def ref_language(song: str) -> str:
-    """The Reference chart's #LANGUAGE (first entry), as Qwen's language name; English for the clip."""
+    """The Reference chart's #LANGUAGE (first entry), as Qwen's language name; English for the clip.
+    A note in parentheses is dropped: "Japanese (romanized)" is a romaji chart of a Japanese song."""
     if song == "clip":
         return "English"
-    for line in (ROOT / "eval" / "refs" / song / "chart.txt").read_text(encoding="utf-8").splitlines():
-        if line.upper().startswith("#LANGUAGE:"):
-            return line.split(":", 1)[1].split(",")[0].strip().title()
-    return "English"
+    lang = us.read(ROOT / "eval" / "refs" / song / "chart.txt").headers.get("LANGUAGE", "")
+    return re.sub(r"\(.*?\)", "", lang.split(",")[0]).strip().title() or "English"
 
 
 def word_splitter():
@@ -133,6 +134,11 @@ def windows(lead: np.ndarray, sr: int, window_s: float) -> list[tuple[int, int]]
     return list(zip(starts, starts[1:] + [len(lead)]))
 
 
+# Shorter windows get empty text without ASR: Qwen3-ASR's feature extractor fails on inputs below
+# its STFT padding (~25 ms at 16 kHz), and a 0.1 s window holds no Word anyway.
+MIN_ASR_S = 0.1
+
+
 def transcribe_windows(asr: Qwen3ASRModel, song: str, window_s: float) -> dict:
     """Qwen3-ASR on each Lead window; cached in <song dir>/words/asr_<window>s.json."""
     out_dir = song_dir(song) / "words"
@@ -142,6 +148,9 @@ def transcribe_windows(asr: Qwen3ASRModel, song: str, window_s: float) -> dict:
     lead, sr = smoke.read_mono(song_dir(song) / INPUTS["lead"])
     rows = []
     for a, b in windows(lead, sr, window_s):
+        if b - a < MIN_ASR_S * sr:   # a sliver at a cut (conan-gray-yours: 11 ms at the end)
+            rows.append({"start": a / sr, "end": b / sr, "language": "", "text": ""})
+            continue
         r = asr.transcribe((lead[a:b], sr))[0]
         rows.append({"start": a / sr, "end": b / sr, "language": r.language, "text": r.text.strip()})
         print(f"  {song} {a / sr:7.2f}-{b / sr:7.2f} s ({r.language}): {r.text.strip()[:70]!r}")
