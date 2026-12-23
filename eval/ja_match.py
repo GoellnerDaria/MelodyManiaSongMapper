@@ -1,0 +1,112 @@
+"""Match romaji Reference Words to Japanese-script estimate Words (#21), root env.
+
+The Japanese Reference charts are USDB-style romaji ("Mada kono sekai wa"), while Qwen3-ASR and
+LRCLIB give kana/kanji, split into morphemes by qwen-asr ("まだ", "この", "世界", "は"). Token matching
+(metrics.normalize_words + _match_words) then finds nothing. Here:
+
+1. The estimate is romanized with cutlet (Hepburn, MeCab/UniDic readings, so the particle は is "wa";
+   foreign spellings off, so キス stays "kisu"). The Words are romanized together, so readings keep
+   their context; each MeCab token's morae are given back to the estimate Word its characters came from.
+2. Both sides are compared as **morae**, after folding USDB's spelling variants: particle wo/o, long
+   vowels (ou, oo, ō, uu, ei, ...) to one vowel, sokuon (doubled consonants) to one, m to n before b/p/m.
+   Morae sidestep the different word splits: a USDB Word may be several morphemes ("kainarashitetai")
+   or a part of one.
+3. difflib matches the two mora sequences. A Reference Word is paired if its first mora is matched; its
+   onset estimate is the start of the estimate Word holding that mora, plus the mora's share of that
+   Word's span (interpolated when the Reference Word starts inside an estimate Word).
+
+Only onsets: Japanese truth comes from charts, which have no Word ends.
+"""
+from __future__ import annotations
+
+import difflib
+import re
+import unicodedata
+
+# Hiragana, katakana (incl. phonetic extensions, prolonged sound mark), CJK ideographs, iteration mark
+_JA = re.compile(r"[぀-ヿㇰ-ㇿ㐀-䶿一-鿿々ｦ-ﾟ]")
+_MORA = re.compile(r"n(?![aeiouy])|[^aeiou]*?y?[aeiou]|[^aeiou]+$")
+_LONG = (("ou", "o"), ("oo", "o"), ("uu", "u"), ("aa", "a"), ("ii", "i"), ("ee", "e"), ("ei", "e"))
+
+
+def has_japanese(texts: list[str]) -> bool:
+    return any(_JA.search(t) for t in texts)
+
+
+def _fold(romaji: str) -> list[str]:
+    """Romaji -> lowercase a-z words with USDB's spelling variants folded."""
+    s = unicodedata.normalize("NFKD", romaji.lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))   # macrons: ō -> o
+    s = re.sub(r"[^a-z]+", " ", s)
+    s = re.sub(r"\bwo\b", "o", s)
+    s = re.sub(r"([bcdfghjkmprstvwz])\1", r"\1", s)              # sokuon
+    s = s.replace("tch", "ch")
+    s = re.sub(r"m(?=[bpm])", "n", s)
+    for a, b in _LONG:
+        s = s.replace(a, b)
+    return s.split()
+
+
+def morae(romaji: str) -> list[str]:
+    """Folded morae of a romaji string: CV / CyV / V, syllabic n, a trailing consonant cluster."""
+    return [m for word in _fold(romaji) for m in _MORA.findall(word)]
+
+
+class Romanizer:
+    """cutlet (Hepburn) over the joined estimate Words, morae mapped back per Word."""
+
+    def __init__(self):
+        import cutlet
+        from cutlet.cutlet import normalize_text
+        self._cut = cutlet.Cutlet()
+        self._cut.use_foreign_spelling = False
+        self._normalize = normalize_text
+
+    def word_morae(self, texts: list[str]) -> list[list[str]]:
+        norm = [self._normalize(t) for t in texts]
+        owner = [k for k, t in enumerate(norm) for _ in t]   # char -> Word index
+        joined = "".join(norm)
+        out: list[list[str]] = [[] for _ in texts]
+        if not joined:
+            return out
+        nodes = self._cut.tagger(joined)
+        tokens = self._cut.romaji_tokens(nodes, capitalize=False)
+        pos = 0
+        for node, tok in zip(nodes, tokens):
+            at = joined.find(node.surface, pos) if node.surface else -1
+            if at < 0:   # MeCab changed the text: keep the cursor's Word
+                at = min(pos, len(joined) - 1)
+                span = 1
+            else:
+                span = len(node.surface)
+                pos = at + span
+            ms = morae(tok.surface)
+            for i, m in enumerate(ms):   # spread a token's morae over its characters
+                out[owner[min(at + i * span // len(ms), len(owner) - 1)]].append(m)
+        return out
+
+
+def match_onsets(truth: list[str], est: list[dict], romanizer: Romanizer
+                 ) -> tuple[list[tuple[int, int, float]], int]:
+    """(truth Word index, estimate Word index, onset estimate s) per paired truth Word, and the
+    number of truth Words (the denominator of word_within_300ms)."""
+    t_seq, t_first = [], []
+    for k, text in enumerate(truth):
+        ms = morae(text)
+        t_first.append(len(t_seq) if ms else None)
+        t_seq += ms
+    e_seq, e_pos = [], []   # mora, (Word index, position in Word, morae in Word)
+    for j, ms in enumerate(romanizer.word_morae([x["text"] for x in est])):
+        for p, m in enumerate(ms):
+            e_seq.append(m)
+            e_pos.append((j, p, len(ms)))
+    sm = difflib.SequenceMatcher(a=t_seq, b=e_seq, autojunk=False)
+    mapped = {blk.a + k: blk.b + k for blk in sm.get_matching_blocks() for k in range(blk.size)}
+    pairs = []
+    for k, first in enumerate(t_first):
+        if first is None or first not in mapped:
+            continue
+        j, p, n = e_pos[mapped[first]]
+        e = est[j]
+        pairs.append((k, j, e["start"] + (e["end"] - e["start"]) * p / n))
+    return pairs, len(truth)

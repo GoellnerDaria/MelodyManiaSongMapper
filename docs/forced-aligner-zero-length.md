@@ -486,6 +486,47 @@ neighbour) was not built: masking already removes every zero-length Word without
   0.875 vs. 0.958): a cut at 10 s with Qwen3-ASR text per piece. With LRCLIB line windows this
   fallback is not used.
 
+## Japanese References: mora matching (#21, 2026-12-23)
+
+The Japanese Reference charts are USDB-style romaji ("Mada kono sekai wa boku wo …", long vowels as
+"ou"/"oo", "supiido"), while Qwen3-ASR and LRCLIB give kana/kanji. Token matching found nothing
+(UltraSinger: `word_within_300ms` 0.000, WER ≈ 2 on both songs). `eval/words.py` now switches to
+`eval/ja_match.py` when the Reference is Japanese and the estimate has Japanese script:
+
+- **Romanizer: cutlet** (Hepburn, MeCab + UniDic-lite, foreign spellings off; pinned in `uv.lock`).
+  Against the chart romaji, on LRCLIB's text of both songs, it matched more morae than pykakasi
+  (Sparkle 0.541 vs. 0.522, Senbonzakura 0.870 vs. 0.836) and reads the particle は as "wa"
+  (pykakasi: "ha"). The estimate Words are romanized **together**, because qwen-asr splits kanji one
+  character per Word (千 / 本 / 桜) and a reading needs its context; each MeCab token's morae go back
+  to the Word its characters came from.
+- **Matching unit: morae**, after folding USDB's spelling variants on both sides (particle wo/o, long
+  vowels ou/oo/ō/uu/ei… to one vowel, sokuon, m → n before b/p/m). USDB Words and Japanese morphemes
+  split differently ("kainarashitetai" = 飼 / いならしてたいみたいだ), so Words can't be matched 1:1. A
+  Reference Word counts as matched if its first mora is; its onset estimate is the start of the
+  estimate Word holding that mora, plus the mora's share of that Word's span. `word_within_300ms` is
+  then a share of Reference Words (not tokens).
+- English (and every non-Japanese) score is unchanged: all 128 existing `.score.json` re-scored
+  identically.
+
+Qwen3-ASR text, fixed 10 s + 0.5 s pad windows, Qwen + monotonic decode:
+
+| Song | Input | `truth_matched_share` | `word_within_300ms` | matched ≤ 300 ms | median onset error |
+|---|---|---|---|---|---|
+| Senbonzakura | Dry lead | 0.566 | 0.377 | 0.667 | 118 ms |
+| Senbonzakura | Lead | 0.566 | 0.377 | 0.667 | 135 ms |
+| Sparkle | Dry lead | 0.730 | 0.560 | 0.767 | 85 ms |
+| Sparkle | Lead | 0.730 | 0.527 | 0.723 | 84 ms |
+
+Where the share is still low, the text is the reason: Qwen3-ASR sometimes switches language
+mid-song: on Senbonzakura it outputs English lines ("Sealed in the sky far from the ground …", the
+meaning of the verse, not its sound), on Sparkle romaji lines. Romaji lines still match (cutlet
+passes ASCII through). LRCLIB text (#22) avoids this.
+
+**The same problem applies to `eval/run.py`'s chart metrics** (`metrics.lyric_metrics`: lyric WER and
+word timing), which match tokens of the estimated chart against the Reference chart. A Voice Mapper
+chart with Japanese-script lyrics would score WER ≈ 2 and timing 0 against the romaji References.
+Tracked in #24.
+
 ## Status
 
 - **Provisional respan, not a final solution** (decided 2026-12-18; the user called it "the repair

@@ -10,6 +10,9 @@ dependencies = [
     "mir_eval",
     "jiwer",
     "num2words",
+    "cutlet>=0.5.2",
+    "fugashi>=1.5.2",
+    "unidic-lite>=1.0.8",
 ]
 
 [dependency-groups]

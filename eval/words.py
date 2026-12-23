@@ -3,7 +3,9 @@
 Ground truth is a list of (word, start_s, end_s | None); the estimate is a list of dicts with
 "text", "start", "end" (a 03_words.json-style word list). Words are matched with eval/metrics.py's
 normalize_words + _match_words, so word_within_300ms and word_onset_mae_ms mean the same as in the
-chart metrics (UltraSinger: 0.636 on dev).
+chart metrics (UltraSinger: 0.636 on dev). A Japanese Reference (romaji) against an estimate in
+Japanese script is matched at mora level instead (eval/ja_match.py, #21); then the unit of
+word_within_300ms is the Reference Word, not the token.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval"))
 
+import ja_match  # noqa: E402
 import metrics  # noqa: E402
 from vm import ultrastar as us  # noqa: E402
 from vm.config import load_config  # noqa: E402
@@ -42,11 +45,26 @@ def _ms(x) -> float:
     return float(x) * 1000.0
 
 
-def word_metrics(truth: list[tuple[str, float, float | None]], est: list[dict],
-                 lang: str = "en") -> dict:
+_ROMANIZER: ja_match.Romanizer | None = None
+
+
+def match(truth: list[tuple], est: list[dict], lang: str) -> tuple[list[tuple[int, int, float]], int]:
+    """(truth Word index, estimate Word index, estimated onset s) per matched unit, and the number of
+    units: tokens (metrics.normalize_words + _match_words), or Reference Words for a Japanese
+    Reference against Japanese-script Words (morae, eval/ja_match.py)."""
+    global _ROMANIZER
+    if lang == "ja" and ja_match.has_japanese([x["text"] for x in est]):
+        _ROMANIZER = _ROMANIZER or ja_match.Romanizer()
+        return ja_match.match_onsets([t[0] for t in truth], est, _ROMANIZER)
     rt = _tokens([t[0] for t in truth], lang)
     et = _tokens([x["text"] for x in est], lang)
     pairs = metrics._match_words([t for t, _ in rt], [t for t, _ in et])
+    return [(rt[i][1], et[j][1], est[et[j][1]]["start"]) for i, j in pairs], len(rt)
+
+
+def word_metrics(truth: list[tuple[str, float, float | None]], est: list[dict],
+                 lang: str = "en") -> dict:
+    pairs, n_units = match(truth, est, lang)
     out: dict = {"n_truth": len(truth), "n_est": len(est)}
     n_zero = sum(x["end"] <= x["start"] for x in est)
     out["n_zero_length"] = n_zero
@@ -57,12 +75,12 @@ def word_metrics(truth: list[tuple[str, float, float | None]], est: list[dict],
         zl = [x for x in est if x["end"] <= x["start"]]
         out["n_zero_same_class"] = sum(x["raw_start"] == x["raw_end"] for x in zl)
         out["n_zero_fix_timestamp"] = len(zl) - out["n_zero_same_class"]
-    out["truth_matched_share"] = len({rt[i][1] for i, _ in pairs}) / len(truth) if truth else float("nan")
+    out["truth_matched_share"] = len({i for i, _, _ in pairs}) / len(truth) if truth else float("nan")
 
     on, off, zero = [], [], []
-    for i, j in pairs:
-        t, e = truth[rt[i][1]], est[et[j][1]]
-        on.append(abs(e["start"] - t[1]))
+    for i, j, onset in pairs:
+        t, e = truth[i], est[j]
+        on.append(abs(onset - t[1]))
         zero.append(e["end"] <= e["start"])
         if t[2] is not None:
             off.append(abs(e["end"] - t[2]))
@@ -75,7 +93,7 @@ def word_metrics(truth: list[tuple[str, float, float | None]], est: list[dict],
     out["word_onset_mae_ms"] = _ms(on.mean()) if len(on) else float("nan")
     out["word_onset_median_ms"] = _ms(np.median(on)) if len(on) else float("nan")
     # share of truth tokens matched and within 300 ms (as in metrics.lyric_metrics)
-    out["word_within_300ms"] = float((on <= WITHIN_S).sum() / len(rt)) if rt else float("nan")
+    out["word_within_300ms"] = float((on <= WITHIN_S).sum() / n_units) if n_units else float("nan")
     out["word_offset_mae_ms"] = _ms(off.mean()) if len(off) else float("nan")
     return out
 
