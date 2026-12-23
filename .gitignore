@@ -34,6 +34,8 @@ eval/fixtures/*.TextGrid
 eval/refs/*/*
 !eval/refs/*/chart.txt
 !eval/refs/*/meta.json
+# Finished hand-fixed Word times (#28) are versioned; drafts (words.draft.TextGrid) stay local
+!eval/refs/*/words.TextGrid
 eval/refs_src/
 # Video never goes into git either
 *.mp4

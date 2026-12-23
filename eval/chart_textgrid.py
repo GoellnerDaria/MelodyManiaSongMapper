@@ -11,8 +11,8 @@ Two interval tiers, each Word of the chart (vm.ultrastar.words: its notes joined
 A Word whose chart end runs into the next Word's start is cut there (a tier can't overlap).
 
 When a song is finished, save it as eval/refs/<id>/words.TextGrid: eval/words.py then scores that
-song against it (starts and ends) instead of the chart. The draft is never used. Both files stay
-local (eval/refs/*/* is gitignored except chart.txt and meta.json).
+song against it (starts and ends) instead of the chart. The draft is never used and stays
+local (gitignored); the finished words.TextGrid is committed (.gitignore exception).
 """
 from __future__ import annotations
 
