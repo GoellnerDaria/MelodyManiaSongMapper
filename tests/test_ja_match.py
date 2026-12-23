@@ -68,3 +68,27 @@ def test_romaji_per_word_gives_every_word_letters_and_keeps_context():
     assert all(rom)                                   # no Word left without letters
     assert rom[1] == "bon"                            # 千本 read together; 本 alone would be "hon"
     assert rom[4] == "ni" and rom[5].lower() == "hey"
+
+
+def test_a_missed_bridge_does_not_pair_the_later_choruses_with_the_wrong_occurrence():
+    # As tests/test_word_metrics.py (#25), at mora level: verse, chorus, bridge, chorus, chorus;
+    # the estimate (Japanese script) missed the bridge.
+    parts = {"A": [("Kimi", "君"), ("no", "の"), ("koe", "声"), ("mo", "も")],
+             "B": [("Daitan", "大胆"), ("futeki", "不敵")],
+             "C": [("Senbonzakura", "千本桜"), ("yoru", "夜"), ("ni", "に"), ("magire", "紛れ")]}
+    song = [(*word, part) for part in "ACBCC" for word in parts[part]]
+    truth = [roma for roma, _, _ in song]
+    est = [w(kana, float(t), t + 0.5) for t, (_, kana, part) in enumerate(song) if part != "B"]
+    pairs, n = jm.match_onsets(truth, est, jm.Romanizer())
+    right = sum(abs(onset - t) < 1e-9 for t, _, onset in pairs)
+    assert right == n - 2   # all but the 2 bridge Words
+
+
+def test_a_line_sung_once_less_is_paired_with_the_occurrence_nearest_in_time():
+    # As tests/test_word_metrics.py (#25): with the truth onsets, the times break the tie.
+    line = [("Yoru", "夜"), ("ni", "に"), ("magire", "紛れ")]
+    truth = [roma for _ in (1, 2) for roma, _ in line]
+    onsets = [10.0 * rep + k for rep in (1, 2) for k in range(len(line))]
+    est = [w(kana, 20.0 + k, 20.5 + k) for k, (_, kana) in enumerate(line)]
+    pairs, _ = jm.match_onsets(truth, est, jm.Romanizer(), onsets)
+    assert [t for t, _, _ in pairs] == [3, 4, 5]

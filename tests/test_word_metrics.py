@@ -102,3 +102,31 @@ def test_reference_chart_gives_truth_words_without_ends(tmp_path):
     truth, lang = words.truth_from_chart(chart)
     assert truth == [("Hello", 1.0, None), ("two", 2.0, None)]
     assert lang == "en"
+
+
+CHORUS_SONG = {"A": "walking down the road".split(), "B": "you told me so".split(),
+               "C": "oh mon amour oh mon amour".split()}
+
+
+def test_a_missed_bridge_does_not_pair_the_later_choruses_with_the_wrong_occurrence():
+    # Verse, chorus, bridge, chorus, chorus; the estimate missed the bridge. difflib took the
+    # longest common block first (the last two Reference choruses), paired it with the first two
+    # estimate choruses and left only the verse right; an optimal alignment keeps every chorus
+    # with its own occurrence (#25). Each sung Word is at the time of its own Reference Word.
+    song = [(word, part) for part in "ACBCC" for word in CHORUS_SONG[part]]
+    truth = [(word, float(t), None) for t, (word, _) in enumerate(song)]
+    est = [w(word, float(t), t + 0.5) for t, (word, part) in enumerate(song) if part != "B"]
+    m = words.word_metrics(truth, est)
+    assert m["word_within_300ms"] == pytest.approx(22 / 26)   # all but the 4 bridge Words
+
+
+def test_a_line_sung_once_less_is_paired_with_the_occurrence_nearest_in_time():
+    # The Reference repeats a line, the estimate has it once: both pairings match as many tokens,
+    # so the times decide (#25; Tokio Hotel – Automatic paired a stretch 7–15 s off).
+    line = "theres no love in it".split()
+    truth = [("intro", 0.0, None)] + [(word, 10.0 * rep + k, None)
+                                      for rep in (1, 2) for k, word in enumerate(line)]
+    est = [w("intro", 0.0, 0.5)] + [w(word, 20.0 + k, 20.5 + k) for k, word in enumerate(line)]
+    m = words.word_metrics(truth, est)
+    assert m["word_onset_mae_ms"] == 0
+    assert m["word_within_300ms"] == pytest.approx(6 / 11)

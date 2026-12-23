@@ -14,17 +14,23 @@ LRCLIB give kana/kanji, split into morphemes by qwen-asr ("まだ", "この", "�
    vowels (ou, oo, ō, uu, ei, ...) to one vowel, sokuon (doubled consonants) to one, m to n before b/p/m.
    Morae sidestep the different word splits: a USDB Word may be several morphemes ("kainarashitetai")
    or a part of one.
-3. difflib matches the two mora sequences. A Reference Word is paired if its first mora is matched; its
-   onset estimate is the start of the estimate Word holding that mora, plus the mora's share of that
-   Word's span (interpolated when the Reference Word starts inside an estimate Word).
+3. An optimal alignment (LCS, eval/seqmatch.py, #25) matches the two mora sequences. A Reference
+   Word is paired if its first mora is matched; its onset estimate is the start of the estimate Word
+   holding that mora, plus the mora's share of that Word's span (interpolated when the Reference
+   Word starts inside an estimate Word).
 
 Only onsets: Japanese truth comes from charts, which have no Word ends.
 """
 from __future__ import annotations
 
-import difflib
 import re
+import sys
 import unicodedata
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from seqmatch import lcs_pairs  # noqa: E402
 
 # Hiragana, katakana (incl. phonetic extensions, prolonged sound mark), CJK ideographs, iteration mark
 _JA = re.compile(r"[぀-ヿㇰ-ㇿ㐀-䶿一-鿿々ｦ-ﾟ]")
@@ -110,27 +116,35 @@ class Romanizer:
         return out
 
 
-def match_onsets(truth: list[str], est: list[dict], romanizer: Romanizer
-                 ) -> tuple[list[tuple[int, int, float]], int]:
+def _onset(e: dict, p: int, n: int) -> float:
+    """Onset estimate of mora p of n in estimate Word e: its share of the Word's span."""
+    return e["start"] + (e["end"] - e["start"]) * p / n
+
+
+def match_onsets(truth: list[str], est: list[dict], romanizer: Romanizer,
+                 truth_t: list[float] | None = None) -> tuple[list[tuple[int, int, float]], int]:
     """(truth Word index, estimate Word index, onset estimate s) per paired truth Word, and the
-    number of truth Words (the denominator of word_within_300ms)."""
+    number of truth Words (the denominator of word_within_300ms). truth_t (truth Word onsets)
+    breaks ties between equally long mora alignments by time; each mora carries its Word's onset."""
     t_seq, t_first = [], []
-    for text in truth:
+    t_time = [] if truth_t is not None else None
+    for k, text in enumerate(truth):
         ms = morae(text)
         t_first.append(len(t_seq) if ms else None)
         t_seq += ms
+        if t_time is not None:
+            t_time += [truth_t[k]] * len(ms)
     e_seq, e_pos = [], []   # mora, (Word index, position in Word, morae in Word)
     for j, ms in enumerate(romanizer.word_morae([x["text"] for x in est])):
         for p, m in enumerate(ms):
             e_seq.append(m)
             e_pos.append((j, p, len(ms)))
-    sm = difflib.SequenceMatcher(a=t_seq, b=e_seq, autojunk=False)
-    mapped = {blk.a + k: blk.b + k for blk in sm.get_matching_blocks() for k in range(blk.size)}
+    e_time = [_onset(est[j], p, n) for j, p, n in e_pos] if t_time is not None else None
+    mapped = dict(lcs_pairs(t_seq, e_seq, t_time, e_time))
     pairs = []
     for k, first in enumerate(t_first):
         if first is None or first not in mapped:
             continue
         j, p, n = e_pos[mapped[first]]
-        e = est[j]
-        pairs.append((k, j, e["start"] + (e["end"] - e["start"]) * p / n))
+        pairs.append((k, j, _onset(est[j], p, n)))
     return pairs, len(truth)

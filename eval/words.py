@@ -3,7 +3,7 @@
 Ground truth is a list of (word, start_s, end_s | None); the estimate is a list of dicts with
 "text", "start", "end" (a 03_words.json-style word list). Words are matched with eval/metrics.py's
 normalize_words + _match_words, so word_within_300ms and word_onset_mae_ms mean the same as in the
-chart metrics (UltraSinger: 0.636 on dev). A Japanese Reference (romaji) against an estimate in
+chart metrics (UltraSinger: 0.684 on dev, #25). A Japanese Reference (romaji) against an estimate in
 Japanese script is matched at mora level instead (eval/ja_match.py, #21); then the unit of
 word_within_300ms is the Reference Word, not the token.
 """
@@ -55,10 +55,11 @@ def match(truth: list[tuple], est: list[dict], lang: str) -> tuple[list[tuple[in
     global _ROMANIZER
     if lang == "ja" and ja_match.has_japanese([x["text"] for x in est]):
         _ROMANIZER = _ROMANIZER or ja_match.Romanizer()
-        return ja_match.match_onsets([t[0] for t in truth], est, _ROMANIZER)
+        return ja_match.match_onsets([t[0] for t in truth], est, _ROMANIZER, [t[1] for t in truth])
     rt = _tokens([t[0] for t in truth], lang)
     et = _tokens([x["text"] for x in est], lang)
-    pairs = metrics._match_words([t for t, _ in rt], [t for t, _ in et])
+    pairs = metrics._match_words([t for t, _ in rt], [t for t, _ in et],
+                                 [truth[k][1] for _, k in rt], [est[k]["start"] for _, k in et])
     return [(rt[i][1], et[j][1], est[et[j][1]]["start"]) for i, j in pairs], len(rt)
 
 

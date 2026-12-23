@@ -10,7 +10,6 @@
 """
 from __future__ import annotations
 
-import difflib
 import math
 import re
 import sys
@@ -20,8 +19,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from vm import ultrastar as us  # noqa: E402
+from seqmatch import lcs_pairs  # noqa: E402
 
 ONSET_TOL_S = 0.05
 PITCH_TOL_CENTS = 50.0
@@ -74,9 +75,11 @@ def wer(ref: list[str], hyp: list[str]) -> float:
     return float(jiwer.wer(" ".join(ref), " ".join(hyp) if hyp else ""))
 
 
-def _match_words(ref: list[str], est: list[str]) -> list[tuple[int, int]]:
-    sm = difflib.SequenceMatcher(a=ref, b=est, autojunk=False)
-    return [(blk.a + k, blk.b + k) for blk in sm.get_matching_blocks() for k in range(blk.size)]
+def _match_words(ref: list[str], est: list[str], ref_t: list[float] | None = None,
+                 est_t: list[float] | None = None) -> list[tuple[int, int]]:
+    """(ref index, est index) of the matched tokens: the most tokens in order (LCS); with onset
+    times, ties go to the least total onset difference (eval/seqmatch.py, #25)."""
+    return lcs_pairs(ref, est, ref_t, est_t)
 
 
 def lyric_metrics(ref: us.Song, est: us.Song) -> dict:
@@ -84,7 +87,7 @@ def lyric_metrics(ref: us.Song, est: us.Song) -> dict:
     rw = [(w, a) for word, a, _ in us.words(ref) for w in normalize_words(word, lang)]
     ew = [(w, a) for word, a, _ in us.words(est) for w in normalize_words(word, lang)]
     out = {"wer": wer([w for w, _ in rw], [w for w, _ in ew])}
-    pairs = _match_words([w for w, _ in rw], [w for w, _ in ew])
+    pairs = _match_words([w for w, _ in rw], [w for w, _ in ew], [a for _, a in rw], [a for _, a in ew])
     if pairs:
         err = np.array([abs(rw[i][1] - ew[j][1]) for i, j in pairs])
         out["word_onset_mae_ms"] = float(err.mean() * 1000)

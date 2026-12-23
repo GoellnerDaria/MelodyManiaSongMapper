@@ -148,6 +148,10 @@ far: try shorter windows, ideally seeded by lyric line times as the s03 spec pla
 
 ## Word harness baseline (#13, 2026-12-22)
 
+**Matcher note (#25):** all harness scores from here up to the #22 section were scored with the
+difflib word matcher, which can pair a repeated chorus with the wrong occurrence. The #22 and #23
+tables below are re-scored with the LCS matcher (`eval/seqmatch.py`); the earlier tables are not.
+
 The word harness replaces the ad-hoc scripts above; every later #11 ticket is compared with this
 baseline.
 
@@ -171,7 +175,7 @@ Ground truth: the hand labels (`[eval] fixture_words`, #12) for the clip, the Re
 (`vm.ultrastar.words`) for the songs (onsets only; chart note ends are not word ends).
 
 - `word_within_300ms`: share of **truth** Words matched and within 300 ms (as in `eval/run.py`;
-  UltraSinger 0.636 on dev). `matched_within_300ms`: share of **matched** Words within 300 ms (what
+  UltraSinger 0.636 on dev with the difflib matcher, 0.684 with the LCS matcher of #25). `matched_within_300ms`: share of **matched** Words within 300 ms (what
   the 2026-12-18 tables above call "within 300 ms").
 - `truth_matched_share`: share of truth Words matched at all (text effect, not timing).
 - `span_*` / `zero_*`: onset error of matched Words with a span / zero-length Words.
@@ -536,7 +540,10 @@ Tracked in #24.
 
 All 15 separated dev References (13 from #19 + the two `work/_test` songs), `word_within_300ms`
 (truth-based), Qwen = Qwen3-ForcedAligner + monotonic decode, UltraSinger from
-`eval/runs/20261217-170558_ultrasinger_dev/per_song.csv`. Rows in `eval/word_results.csv` (note "#22 …").
+`eval/runs/20261223-153536_ultrasinger_dev/per_song.csv`. Rows in `eval/word_results.csv`: note "#22 …"
+(difflib matcher), re-scored as note "#25 …" with the LCS matcher (`eval/seqmatch.py`). **The table
+below shows the #25 scores**; the #22 run had Slimane at 0.140 (wrong-chorus pairing, see below),
+the Latin-script means at 0.820 / 0.823 (MMS_FA lines) and UltraSinger at 0.756.
 
 - **Lines** = LRCLIB synced lyrics → line windows ≤ 20 s, cut at the line time, 0.5 s real-audio pad,
   lyric text (`line_windows.py fetch/build --cap 20`, `align_words.py --text lines --window 20 --pad 0.5`).
@@ -556,34 +563,33 @@ All 15 separated dev References (13 from #19 + the two `work/_test` songs), `wor
 
 | Song | MMS_FA lines, Dry lead | MMS_FA lines, Lead | Qwen lines, Dry lead | Qwen lines, Lead | MMS_FA 10 s, Dry lead | MMS_FA 10 s, Lead | Qwen 10 s, Dry lead | Qwen 10 s, Lead | UltraSinger | matched share (lines, Dry lead) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| billie-eilish-what-was-i-made-for | 0.827 | 0.839 | 0.524 | 0.506 | 0.792 | 0.809 | 0.524 | 0.500 | 0.667 | 0.994 |
-| imagine-dragons-believer | 0.668 | 0.712 | 0.603 | 0.625 | 0.678 | 0.683 | 0.639 | 0.632 | 0.639 | 0.969 |
-| imagine-dragons-radioactive | 0.794 | 0.785 | 0.664 | 0.614 | 0.830 | 0.839 | 0.664 | 0.587 | 0.718 | 0.892 |
-| olivia-rodrigo-drivers-license | 0.938 | 0.930 | 0.767 | 0.726 | 0.905 | 0.924 | 0.781 | 0.717 | 0.902 | 0.978 |
-| hozier-too-sweet | 0.939 | 0.949 | 0.817 | 0.785 | 0.958 | 0.961 | 0.878 | 0.846 | 0.717 | 1.000 |
+| billie-eilish-what-was-i-made-for | 0.827 | 0.839 | 0.524 | 0.506 | 0.798 | 0.816 | 0.524 | 0.500 | 0.667 | 0.994 |
+| imagine-dragons-believer | 0.668 | 0.712 | 0.603 | 0.625 | 0.678 | 0.683 | 0.639 | 0.632 | 0.656 | 0.969 |
+| imagine-dragons-radioactive | 0.794 | 0.785 | 0.664 | 0.614 | 0.830 | 0.839 | 0.664 | 0.587 | 0.735 | 0.892 |
+| olivia-rodrigo-drivers-license | 0.938 | 0.930 | 0.767 | 0.726 | 0.905 | 0.924 | 0.787 | 0.723 | 0.902 | 0.978 |
+| hozier-too-sweet | 0.939 | 0.949 | 0.817 | 0.785 | 0.958 | 0.961 | 0.878 | 0.846 | 0.900 | 1.000 |
 | frank-sinatra-my-way | 0.946 | 0.942 | 0.955 | 0.942 | 0.938 | 0.938 | 0.934 | 0.921 | 0.851 | 0.984 |
-| evanescence-bring-me-to-life | 0.794 | 0.782 | 0.275 | 0.282 | 0.721 | 0.710 | 0.286 | 0.286 | 0.618 | 0.977 |
+| evanescence-bring-me-to-life | 0.897 | 0.882 | 0.324 | 0.324 | 0.782 | 0.767 | 0.309 | 0.301 | 0.679 | 0.989 |
 | john-legend-all-of-me | 0.973 | 0.988 | 0.846 | 0.823 | 0.962 | 0.970 | 0.867 | 0.825 | 0.837 | 0.991 |
-| philipp-poisel-wie-soll-ein-mensch-das-ertragen | 0.820 | 0.825 | 0.751 | 0.751 | 0.598 | 0.598 | 0.513 | 0.518 | 0.413 | 0.873 |
+| philipp-poisel-wie-soll-ein-mensch-das-ertragen | 0.841 | 0.847 | 0.799 | 0.799 | 0.609 | 0.609 | 0.524 | 0.534 | 0.730 | 0.889 |
 | udo-jurgens-griechischer-wein | 0.983 | 0.983 | 0.921 | 0.884 | 0.942 | 0.946 | 0.888 | 0.888 | 0.896 | 0.983 |
-| slimane-mon-amour-esc-2024-france | 0.140 | 0.130 | 0.140 | 0.140 | 0.150 | 0.150 | 0.145 | 0.140 | 0.785 | 0.481 |
+| slimane-mon-amour-esc-2024-france | 0.585 | 0.590 | 0.530 | 0.505 | 0.705 | 0.700 | 0.550 | 0.515 | 0.785 | 0.894 |
 | coldplay-viva-la-vida | 0.934 | 0.934 | 0.879 | 0.834 | 0.910 | 0.913 | 0.869 | 0.844 | 0.872 | 0.958 |
 | kpop-demon-hunters-huntr-x-what-it-sounds-like | 0.899 | 0.899 | 0.825 | 0.737 | 0.882 | 0.886 | 0.825 | 0.755 | 0.915 | 0.996 |
-| wagakki-band-senbonzakura | – | – | 0.047 | 0.047 | – | – | 0.429 | 0.406 | 0.000 | 0.901 |
-| radwimps-sparkle | – | – | 0.000 | 0.000 | – | – | 0.688 | 0.675 | 0.000 | 0.309 |
-| **mean, 13 Latin-script** | 0.820 | 0.823 | 0.690 | 0.665 | 0.790 | 0.795 | 0.678 | 0.651 | 0.756 | |
-| **mean, 2 Japanese** | – | – | 0.024 | 0.024 | – | – | 0.559 | 0.540 | 0.000 | |
+| wagakki-band-senbonzakura | – | – | 0.047 | 0.047 | – | – | 0.439 | 0.415 | 0.000 | 0.891 |
+| radwimps-sparkle | – | – | 0.000 | 0.000 | – | – | 0.698 | 0.682 | 0.000 | 0.309 |
+| **mean, 13 Latin-script** | 0.864 | 0.868 | 0.727 | 0.700 | 0.838 | 0.843 | 0.712 | 0.683 | 0.802 | |
+| **mean, 2 Japanese** | – | – | 0.024 | 0.024 | – | – | 0.568 | 0.548 | 0.000 | |
 
 ### Where MMS_FA loses (to Qwen or UltraSinger)
 
-- **slimane-mon-amour** (0.140 vs. UltraSinger 0.785): **matcher.** The timing is right (Words
-  within ~1 s all through), but `metrics._match_words` (difflib) takes the longest common block
-  first and pairs the first chorus of the Reference with the second chorus of the estimate (the first
-  differs by one word), which shifts half the song by ~50 s. A global LCS alignment of the same
-  tokens gives 0.580 (side check, not committed; it changes no other song by more than +0.03:
-  Evanescence 0.794 → 0.824, Poisel 0.820 → 0.841). The Qwen3-ASR text also turns into English
-  mid-song ("I reenact the scene"), which hurts the 10 s fallback.
-- **imagine-dragons-believer** (0.668–0.712, UltraSinger 0.639): **separation.** The Lead holds only
+- **slimane-mon-amour** (0.585 vs. UltraSinger 0.785; 0.140 in the #22 run): the #22 score was the
+  **matcher**: the timing is right (Words within ~1 s all through), but the difflib matcher took the
+  longest common block first and paired the first chorus of the Reference with the second chorus of
+  the estimate (the first differs by one word), which shifted half the song by ~50 s. Fixed in #25
+  (LCS, ties by time). What remains is the **window**: fixed 10 s windows score 0.700–0.705 here, line
+  windows 0.585–0.590. The Qwen3-ASR text also turns into English mid-song ("I reenact the scene").
+- **imagine-dragons-believer** (0.668–0.712, UltraSinger 0.656): **separation.** The Lead holds only
   0.418 of the vocal energy (#19 flag, below `lead_energy_warn`), so shouted backing parts are lost or mixed in.
 - **What It Sounds Like** (0.899 vs. UltraSinger 0.915): **text/matcher**, the backing-vocal section
   of #17.
@@ -591,26 +597,26 @@ All 15 separated dev References (13 from #19 + the two `work/_test` songs), `wor
 - **Japanese** (MMS_FA not run; non-Latin, #23): Qwen with line windows scores **0.047 / 0.000** because
   **LRCLIB's line times don't fit these recordings** (window): Senbonzakura's LRCLIB file puts
   "大胆不敵…" at 16.6 s, the Reference at 56 s (median error −21 s); Sparkle's is the album version
-  (人間開花), 8 s late and with other verses (+55 s). With fixed 10 s windows Qwen gets 0.429 /
-  0.688 (UltraSinger 0.000: no matcher before #21). The #21 table above used the ASR's
+  (人間開花), 8 s late and with other verses (+55 s). With fixed 10 s windows Qwen gets 0.439 /
+  0.698 (#25 matcher; 0.429 / 0.688 in the #22 run; UltraSinger 0.000: no matcher before #21). The #21 table above used the ASR's
   "English" tag, so kanji were split one per Word; with the Japanese split the Dry lead scores rise
   from 0.377 / 0.560 to 0.429 / 0.688.
-- Qwen loses to MMS_FA most on **evanescence** (0.275 vs. 0.794): the Qwen aligner drifts by seconds
+- Qwen loses to MMS_FA most on **evanescence** (0.324 vs. 0.897): the Qwen aligner drifts by seconds
   inside windows (75th percentile +2.7 s), in the duet parts.
 
 ### Recommendation for #18
 
-- **Input stem: Lead or Dry lead, no real difference.** MMS_FA with line windows: mean 0.823 (Lead) vs.
-  0.820 (Dry lead), 5 songs better on each; fixed 10 s windows: Lead better on 9 of 13, mean 0.795 vs.
-  0.790. Lead is the slightly better pick and does not depend on the dereverb model.
-- **Fixed-window fallback: good enough as a fallback**, not as the default. Mean 0.790–0.795 vs.
-  0.820–0.823 with lines, and still above UltraSinger (0.756 on these 13); it loses most where the
-  ASR text is bad (Poisel 0.820 → 0.598). On songs where LRCLIB's timing does not fit the recording
+- **Input stem: Lead or Dry lead, no real difference.** MMS_FA with line windows: mean 0.868 (Lead) vs.
+  0.864 (Dry lead), Lead better on 6, Dry lead on 4; fixed 10 s windows: Lead better on 9 of 13, mean
+  0.843 vs. 0.838. Lead is the slightly better pick and does not depend on the dereverb model.
+- **Fixed-window fallback: good enough as a fallback**, not as the default. Mean 0.838–0.843 vs.
+  0.864–0.868 with lines, and still above UltraSinger (0.802 on these 13); it loses most where the
+  ASR text is bad (Poisel 0.841 → 0.609), and wins on Slimane, Radioactive and Too Sweet. On songs where LRCLIB's timing does not fit the recording
   (both Japanese songs), fixed windows are much better, so s03 needs a check that the LRCLIB line
   times fit the audio before it uses line windows (e.g. line onsets vs. the Lead's voiced energy, or
   the aligner's confidence per window), falling back to fixed windows otherwise.
-- MMS_FA + line windows beats UltraSinger on 11 of 13 Latin-script songs (mean 0.820/0.823 vs.
-  0.756); it loses only on Slimane (matcher) and What It Sounds Like (text).
+- MMS_FA + line windows beats UltraSinger on 11 of 13 Latin-script songs (mean 0.864/0.868 vs.
+  0.802); it loses only on Slimane (window) and What It Sounds Like (text).
 
 ## MMS_FA on Japanese: uroman vs. cutlet (#23, 2026-12-23)
 
@@ -632,12 +638,15 @@ from the Reference (#22). Line windows are not usable here: LRCLIB's times don't
 
 | Song | Input | Qwen + monotonic | MMS_FA + uroman | **MMS_FA + cutlet** | zero-length (cutlet) |
 |---|---|---|---|---|---|
-| Senbonzakura | Dry lead | 0.429 (0.758) | 0.514 (0.908) | **0.543** (0.958) | 0 |
-| Senbonzakura | Lead | 0.406 (0.717) | 0.509 (0.900) | **0.543** (0.958) | 0 |
-| Sparkle | Dry lead | 0.688 (0.943) | 0.682 (0.934) | **0.695** (0.952) | 1 |
-| Sparkle | Lead | 0.675 (0.925) | 0.679 (0.930) | **0.698** (0.956) | 1 |
+| Senbonzakura | Dry lead | 0.439 (0.782) | 0.519 (0.932) | **0.547** (0.983) | 0 |
+| Senbonzakura | Lead | 0.415 (0.740) | 0.514 (0.924) | **0.547** (0.983) | 0 |
+| Sparkle | Dry lead | 0.698 (0.948) | 0.688 (0.939) | **0.701** (0.956) | 1 |
+| Sparkle | Lead | 0.682 (0.930) | 0.691 (0.939) | **0.707** (0.965) | 1 |
 
-(`truth_matched_share` is the same for all three, 0.566 / 0.730: same text, so only the timing differs.
+Scores with the #25 matcher (LCS, ties by time; rows "#25 …" in `eval/word_results.csv`); the #23 run
+had 0.429 / 0.406 / 0.688 / 0.675 for Qwen and 0.543 / 0.543 / 0.695 / 0.698 for cutlet, same ranking.
+(`truth_matched_share` is 0.556–0.561 / 0.733–0.736 for all three: same text, so mostly the timing
+differs; the time tie-break moves a few first morae.
 The remaining zero-length Word on Sparkle is the digit "8" in the ASR text.)
 
 **Recommendation: use MMS_FA for all scripts**, with cutlet (+ uroman fallback) for Japanese and

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/daria/Documents/MelodManiaSongMapper/eval/run.py", line 197, in main
+    else find_pred(pred_dir, ref["id"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/daria/Documents/MelodManiaSongMapper/eval/run.py", line 150, in find_pred
+    raise FileNotFoundError(f"no prediction for {ref_id} in {pred_dir}")
+FileNotFoundError: no prediction for kumiko-noma-lilium-tv in /home/daria/Documents/MelodManiaSongMapper/eval/baselines/ultrasinger

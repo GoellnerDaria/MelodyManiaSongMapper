@@ -31,7 +31,8 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   validation problems); checkpoint hashes in `setup/PINS.md`. No baseline charts yet (no References).
 - **UltraSinger baseline (2026-12-17):** charts for 119 of 120 References in
   `eval/baselines/ultrasinger/` (`run_split.sh`, ~20 s per song on the 4080). Kumiko Noma – Lilium
-  fails: WhisperX has no Latin align model. Dev score, run `20261217-170558_ultrasinger_dev`, 83/84:
+  fails: WhisperX has no Latin align model. Dev score, run `20261217-170558_ultrasinger_dev`, 83/84 (words ≤ 300 ms with the difflib
+  matcher; 0.684 since #25, see below):
 
   | WER | words ≤ 300 ms | onset F1 | onset+pitch F1 | +offset F1 | octave err | BPM match | line-break F1 |
   | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,6 +46,10 @@ Decisions from the 2026-12-11 grilling session (terms in `GLOSSARY.md`):
   check them if Voice Mapper shows the same offset. `word_onset_mae_ms` (3008) is dominated by a
   few songs with garbled transcriptions (Baka Mitai WER 1.98); read it together with
   `word_within_300ms`.
+  **Re-scored 2026-12-23 with the LCS word matcher (#25**, `eval/seqmatch.py`; difflib paired
+  repeated choruses with the wrong occurrence): dev run `20261223-153536_ultrasinger_dev`,
+  `word_within_300ms` **0.684** (was 0.636), `word_onset_mae_ms` 425 (was 3008); all other metrics
+  unchanged. Compare word scores against 0.684 from now on. The test split was not re-scored (phase gates only).
   **Test split, scored once at the phase 0 gate** (run `20261217-171012_ultrasinger_test`, 36/36):
   WER 0.328, words ≤ 300 ms 0.619, onset F1 0.397, **onset+pitch F1 0.227**, +offset F1 0.072,
   octave err 0.046, BPM match 0.028, line-break F1 0.044. Close to dev, so the split is
