@@ -109,6 +109,16 @@ def mms_pin() -> dict:
             "checkpoint_sha256": {pins[0].file: pins[0].sha256}, "torchaudio": version("torchaudio")}
 
 
+def ref_language(song: str) -> str:
+    """The Reference chart's #LANGUAGE (first entry), as Qwen's language name; English for the clip."""
+    if song == "clip":
+        return "English"
+    for line in (ROOT / "eval" / "refs" / song / "chart.txt").read_text(encoding="utf-8").splitlines():
+        if line.upper().startswith("#LANGUAGE:"):
+            return line.split(":", 1)[1].split(",")[0].strip().title()
+    return "English"
+
+
 def word_splitter():
     """qwen-asr's text side (word split per language) without the model."""
     from qwen_asr.inference.qwen3_forced_aligner import Qwen3ForceAlignProcessor
@@ -220,6 +230,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mms-core", choices=["mask", "clamp"], default="mask",
                     help="mms_fa: keep Words in the window core by masking the padding (#20) or by "
                          "clamping afterwards (#17)")
+    ap.add_argument("--language", default=None,
+                    help="language for the aligner's word split instead of each window's ASR label "
+                         "(Qwen3-ASR tags sung German/French/Japanese as English, #22); 'ref' = the "
+                         "Reference chart's #LANGUAGE")
     ap.add_argument("--decode", choices=list(DECODES), default="argmax_fix")
     ap.add_argument("--floor", type=float, default=None,
                     help="monotonic decode: per-slot log-prob floor (cost cap); default none")
@@ -256,6 +270,11 @@ def main(argv: list[str] | None = None) -> int:
             del asr
             smoke.release()
         print(f"ASR: {time.time() - t0:.1f} s")
+    if args.language:
+        for s in args.songs:
+            lang = ref_language(s) if args.language == "ref" else args.language
+            texts[s] = {**texts[s], "language_override": lang, "windows": [
+                {**w, "language": lang} if w["text"] else w for w in texts[s]["windows"]]}
     window_name = ("lines" if args.text == "lines" else "") + f"{args.window:g}s" + \
         (f"_pad{args.pad:g}" if args.pad else "")
 
@@ -273,7 +292,8 @@ def main(argv: list[str] | None = None) -> int:
                 for inp in args.inputs:
                     write_song(align_window, song, inp, texts[song], args.pad, min_s, {
                         "window": window_name, "pad_s": args.pad, "decode": decode_name,
-                        "decode_opts": opts, "text_from": f"words/{text_file}", **aligner_pin,
+                        "decode_opts": opts, "text_from": f"words/{text_file}", "language": args.language,
+                        **aligner_pin,
                         "qwen_asr": version("qwen-asr"),
                         "dtype": "bfloat16" if args.aligner == "qwen" else "float32"})
         finally:
