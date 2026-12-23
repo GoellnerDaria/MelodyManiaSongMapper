@@ -23,7 +23,8 @@ VRAM_INTRO = """# VRAM and runtime per model
 Written by the smoke tests (`setup/smoke/<env>.py`) on `eval/fixtures/short.wav`, one row per model;
 a rerun replaces the row. Peaks and runtime cover model build, checkpoint load and inference. *torch peak* = `torch.cuda.max_memory_allocated()`; *nvidia-smi peak* =
 the highest `used_memory` of the smoke process sampled every 50 ms (includes the CUDA context and
-the caching allocator's reserve; onnxruntime models only show up here).
+the caching allocator's reserve; onnxruntime models only show up here). Rows naming an issue come
+from eval runners on full songs instead: peak maxima, runtime and audio summed over the songs.
 """
 
 
