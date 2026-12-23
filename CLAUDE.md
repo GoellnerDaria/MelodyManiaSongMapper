@@ -14,6 +14,7 @@ Work one roadmap phase per session. Current phase status is tracked in `docs/STA
 - Load one GPU model at a time; free it (del + torch.cuda.empty_cache()) before exit.
 - Never vendor model weights into git. Downloads go to $VM_MODELS (default ~/vm-models).
 - Any change to a model or rule must be scored with `python eval/run.py` before and after; paste both scores in the commit message.
+- Dev artifacts track the project state: once a stage (or a model or setting in it) is finished and scored, regenerate its outputs and everything downstream for every dev Reference. Stale outputs are found from the stage sidecars (model, checkpoint hash, params), not by hand. The test split stays untouched until phase gates.
 - Pin every dependency (uv.lock / `setup/<env>.freeze.txt`; all envs are uv, see docs/adr/0001). Record upstream repo commit hashes in setup/PINS.md.
 - The repo root is this folder (the guide calls it `voice-mapper/`).
 - Dev tooling (orchestrator, eval, tests) runs from the root uv project: `uv run pytest`, `uv run python vm.py ...`.
