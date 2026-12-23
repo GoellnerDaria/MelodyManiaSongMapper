@@ -18,7 +18,7 @@ from eval runners on full songs instead: peak maxima, runtime and audio summed o
 | asr | Qwen3-ASR-1.7B | 4481 | 4824 | 1.9 | 20.0 | 2026-12-18 |
 | asr | Qwen3-ForcedAligner-0.6B | 1917 | 3602 | 0.7 | 20.0 | 2026-12-18 |
 | asr | MMS_FA (torchaudio 2.8, word harness #17) | 1672 | 3258 | 4.5 | 984.6 | 2026-12-22 |
-| sep | HyperACE v2 vocals (full songs, #19) | 2850 | 4002 | 200.0 | 3463.4 | 2026-12-23 |
-| sep | becruily deux (full songs, #19) | 2558 | 3292 | 215.1 | 3463.4 | 2026-12-23 |
-| sep | becruily karaoke (full songs, #19) | 2557 | 3686 | 170.7 | 3463.4 | 2026-12-23 |
-| sep | DeReverb BS-RoFormer (full songs, #19) | 1617 | 2340 | 155.4 | 3463.4 | 2026-12-23 |
+| sep | HyperACE v2 vocals (full songs, #19) | 2850 | 4002 | 1137.3 | 20286.2 | 2026-12-23 |
+| sep | becruily deux (full songs, #19) | 2558 | 3292 | 1236.0 | 20286.2 | 2026-12-23 |
+| sep | becruily karaoke (full songs, #19) | 2557 | 3706 | 986.2 | 20286.2 | 2026-12-23 |
+| sep | DeReverb BS-RoFormer (full songs, #19) | 1617 | 2340 | 888.2 | 20286.2 | 2026-12-23 |
