@@ -409,7 +409,7 @@ URL in the repo column. `eval/ctc_align.py` runs it per window (resampled to 16 
 padding; times were clamped to the window's core (masked since #20). `align_words.py --aligner mms_fa`.
 
 Text: MMS_FA's dictionary is a–z and `'`; Words are lowercased with accents stripped. Non-Latin text
-needs uroman, which is **not installed**: the harness songs are all English, so this was not tested.
+needs romanizing (not installed at #17; see #23): the harness songs are all English, so this was not tested.
 A Word with no letters left (digits) is not aligned and gets a zero-length span (none occurred). The
 zero-length Words that do occur (5 in What It Sounds Like at 10 s windows, 1 on the Lead with line
 windows) are Words CTC placed in the padding: clamping to the window's core collapses them onto the
@@ -604,6 +604,41 @@ All 15 separated dev References (13 from #19 + the two `work/_test` songs), `wor
   the aligner's confidence per window), falling back to fixed windows otherwise.
 - MMS_FA + line windows beats UltraSinger on 11 of 13 Latin-script songs (mean 0.820/0.823 vs.
   0.756); it loses only on Slimane (matcher) and What It Sounds Like (text).
+
+## MMS_FA on Japanese: uroman vs. cutlet (#23, 2026-12-23)
+
+MMS_FA's dictionary is a–z and `'`, so non-Latin Words are romanized first, one string per Word so the
+times stay per Word: `align_words.py --aligner mms_fa --romanize uroman|cutlet` (asr env, pinned in
+`setup/asr.requirements.txt`; uroman ships its data in the wheel, so no `PINS.md` row).
+
+- **uroman** 1.3.1.1 (any script, per Word): reads kanji as **Mandarin pinyin** (世界 → "shijie",
+  千本桜 → "1000benying", は → "ha") and turns numeral kanji into digits (二 → "2", 三千 → "3000"),
+  which stay unaligned (zero-length; 6 on Senbonzakura).
+- **cutlet** (Japanese readings over the joined Words, `eval/ja_match.py` → `word_romaji`; the reading
+  uses context, e.g. 千本 → "sen" + "bon"), with **uroman as the fallback** for Words cutlet leaves without
+  letters: Qwen3-ASR's text for these Japanese songs also contains **simplified Chinese and Hangul**
+  (县, 伤口, 기노마드와…).
+
+`word_within_300ms` (matched ≤ 300 ms in brackets), Qwen3-ASR text, fixed 10 s + 0.5 s pad, language
+from the Reference (#22). Line windows are not usable here: LRCLIB's times don't fit either recording
+(#22; all aligners ≤ 0.08).
+
+| Song | Input | Qwen + monotonic | MMS_FA + uroman | **MMS_FA + cutlet** | zero-length (cutlet) |
+|---|---|---|---|---|---|
+| Senbonzakura | Dry lead | 0.429 (0.758) | 0.514 (0.908) | **0.543** (0.958) | 0 |
+| Senbonzakura | Lead | 0.406 (0.717) | 0.509 (0.900) | **0.543** (0.958) | 0 |
+| Sparkle | Dry lead | 0.688 (0.943) | 0.682 (0.934) | **0.695** (0.952) | 1 |
+| Sparkle | Lead | 0.675 (0.925) | 0.679 (0.930) | **0.698** (0.956) | 1 |
+
+(`truth_matched_share` is the same for all three, 0.566 / 0.730: same text, so only the timing differs.
+The remaining zero-length Word on Sparkle is the digit "8" in the ASR text.)
+
+**Recommendation: use MMS_FA for all scripts**, with cutlet (+ uroman fallback) for Japanese and
+uroman for other non-Latin scripts. MMS_FA + cutlet beats Qwen + monotonic on both songs and both
+inputs (+0.01 to +0.14), and has far fewer Words off by more than 300 ms. Qwen3-ForcedAligner is no
+longer needed as the non-Latin fallback. That changes the decision recorded on #18 (Qwen as the
+fallback for non-Latin scripts): the #18 ADR should record MMS_FA everywhere. Untested: Korean and
+Chinese References (none on dev with stems), where uroman alone would be used.
 
 ## Status
 

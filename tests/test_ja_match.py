@@ -61,3 +61,10 @@ def test_word_metrics_switches_to_morae_for_a_japanese_reference_with_japanese_w
     assert m["word_within_300ms"] == pytest.approx(0.75)   # "wa" is 0.8 s off
     # without the switch, romaji and kana share no token at all
     assert words.word_metrics(truth, [w("Mada", 1.0, 1.4)], "ja")["truth_matched_share"] == 0.25
+
+
+def test_romaji_per_word_gives_every_word_letters_and_keeps_context():
+    rom = jm.Romanizer().word_romaji(["千", "本", "桜", "夜", "に", "hey"])
+    assert all(rom)                                   # no Word left without letters
+    assert rom[1] == "bon"                            # 千本 read together; 本 alone would be "hon"
+    assert rom[4] == "ni" and rom[5].lower() == "hey"

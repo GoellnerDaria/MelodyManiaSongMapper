@@ -62,27 +62,48 @@ class Romanizer:
         self._cut.use_foreign_spelling = False
         self._normalize = normalize_text
 
-    def word_morae(self, texts: list[str]) -> list[list[str]]:
+    def _tokens(self, texts: list[str]):
+        """(char -> Word index, [(first char, chars, romaji)] per MeCab token) of the joined Words."""
         norm = [self._normalize(t) for t in texts]
-        owner = [k for k, t in enumerate(norm) for _ in t]   # char -> Word index
+        owner = [k for k, t in enumerate(norm) for _ in t]
         joined = "".join(norm)
-        out: list[list[str]] = [[] for _ in texts]
         if not joined:
-            return out
+            return owner, []
         nodes = self._cut.tagger(joined)
-        tokens = self._cut.romaji_tokens(nodes, capitalize=False)
-        pos = 0
-        for node, tok in zip(nodes, tokens):
+        out, pos = [], 0
+        for node, tok in zip(nodes, self._cut.romaji_tokens(nodes, capitalize=False)):
             at = joined.find(node.surface, pos) if node.surface else -1
             if at < 0:   # MeCab changed the text: keep the cursor's Word
-                at = min(pos, len(joined) - 1)
-                span = 1
+                at, span = min(pos, len(joined) - 1), 1
             else:
                 span = len(node.surface)
                 pos = at + span
-            ms = morae(tok.surface)
+            out.append((at, span, tok.surface))
+        return owner, out
+
+    def word_morae(self, texts: list[str]) -> list[list[str]]:
+        owner, tokens = self._tokens(texts)
+        out: list[list[str]] = [[] for _ in texts]
+        for at, span, roma in tokens:
+            ms = morae(roma)
             for i, m in enumerate(ms):   # spread a token's morae over its characters
                 out[owner[min(at + i * span // len(ms), len(owner) - 1)]].append(m)
+        return out
+
+    def word_romaji(self, texts: list[str]) -> list[str]:
+        """Plain Hepburn romaji per Word (for MMS_FA, #23): a token spanning several Words is cut
+        at mora boundaries in proportion to its characters, so each Word keeps some letters."""
+        owner, tokens = self._tokens(texts)
+        out = ["" for _ in texts]
+        for at, span, roma in tokens:
+            roma = re.sub(r"[^A-Za-z']", "", roma)
+            words_of = [owner[min(at + c, len(owner) - 1)] for c in range(span)]
+            if len(set(words_of)) == 1:
+                out[words_of[0]] += roma
+                continue
+            ms = _MORA.findall(roma.lower()) or [roma]
+            for i, m in enumerate(ms):
+                out[words_of[min(i * span // len(ms), span - 1)]] += m
         return out
 
 

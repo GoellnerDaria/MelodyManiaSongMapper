@@ -230,6 +230,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mms-core", choices=["mask", "clamp"], default="mask",
                     help="mms_fa: keep Words in the window core by masking the padding (#20) or by "
                          "clamping afterwards (#17)")
+    ap.add_argument("--romanize", choices=["uroman", "cutlet"], default=None,
+                    help="mms_fa: romanize non-Latin Words first (#23); cutlet is Japanese only")
     ap.add_argument("--language", default=None,
                     help="language for the aligner's word split instead of each window's ASR label "
                          "(Qwen3-ASR tags sung German/French/Japanese as English, #22); 'ref' = the "
@@ -244,7 +246,8 @@ def main(argv: list[str] | None = None) -> int:
     opts = {"min_word_ms": min_word_ms, "floor": args.floor}
     decode_name = args.decode + (f"_floor{args.floor:g}" if args.floor is not None else "")
     if args.aligner == "mms_fa":
-        decode_name = "mms_fa" + ("_clamp" if args.mms_core == "clamp" else "")
+        decode_name = "mms_fa" + ("_clamp" if args.mms_core == "clamp" else "") + \
+            (f"_{args.romanize}" if args.romanize else "")
     for song in args.songs:
         for inp in ["lead", *args.inputs]:
             if not (song_dir(song) / INPUTS[inp]).is_file():
@@ -285,14 +288,14 @@ def main(argv: list[str] | None = None) -> int:
             align_window = qwen_window_aligner(aligner, args.decode, opts)
         else:
             import ctc_align
-            aligner = ctc_align.MmsAligner(core=args.mms_core)
+            aligner = ctc_align.MmsAligner(core=args.mms_core, romanize=args.romanize)
             align_window = mms_window_aligner(aligner, word_splitter().encode_timestamp)
         try:
             for song in args.songs:
                 for inp in args.inputs:
                     write_song(align_window, song, inp, texts[song], args.pad, min_s, {
                         "window": window_name, "pad_s": args.pad, "decode": decode_name,
-                        "decode_opts": opts, "text_from": f"words/{text_file}", "language": args.language,
+                        "decode_opts": opts, "text_from": f"words/{text_file}", "language": args.language, "romanize": args.romanize,
                         **aligner_pin,
                         "qwen_asr": version("qwen-asr"),
                         "dtype": "bfloat16" if args.aligner == "qwen" else "float32"})

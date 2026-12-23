@@ -5,8 +5,11 @@ torchaudio.functional.forced_align and pipelines.MMS_FA). Weights: $VM_MODELS/to
 pinned in setup/PINS.md (CC-BY-NC-4.0). CTC alignment is monotonic by construction, on 20 ms frames.
 
 Text: MMS_FA's dictionary is lowercase a-z plus "'". Words are lowercased and accents stripped
-(NFKD); MMS_FA expects uroman for non-Latin scripts, which is not installed, so this module only
-serves Latin-script songs. A Word with no letter left (e.g. "2") is not aligned and gets a
+(NFKD). Non-Latin scripts need romanizing first (#23), one romanized string per Word so the times
+stay per Word: romanize="uroman" (uroman 1.3.1.1, per Word, any script; reads kanji as Mandarin
+pinyin; numeral kanji become digits, which stay unaligned) or "cutlet" (Japanese: Hepburn with
+MeCab readings over the joined Words, eval/ja_match.py; uroman for a Word cutlet leaves without
+letters, e.g. Hangul or simplified Chinese in Qwen3-ASR's text). Default None: Latin-script text only. A Word with no letter left (e.g. "2") is not aligned and gets a
 zero-length span at the previous Word's end.
 
 Core (#20): the window is padded with real neighbouring audio (#16), but Words must lie in the
@@ -33,9 +36,24 @@ WEIGHTS = "torchaudio/mms_fa/model.pt"
 
 
 class MmsAligner:
-    def __init__(self, device: str = "cuda", core: str = "mask"):
+    def __init__(self, device: str = "cuda", core: str = "mask", romanize: str | None = None):
         if core not in ("mask", "clamp"):
             raise ValueError(f"core must be mask or clamp, not {core!r}")
+        if romanize in ("uroman", "cutlet"):
+            import uroman
+            _u = uroman.Uroman()
+            self._romanize = lambda ws: [_u.romanize_string(w) for w in ws]
+        if romanize == "cutlet":
+            import ja_match
+            _cut = ja_match.Romanizer().word_romaji
+            _uro = self._romanize
+            # uroman for the Words cutlet leaves without letters (Hangul, simplified Chinese from ASR)
+            self._romanize = lambda ws: [c if self.normalize(c) else u
+                                         for c, u in zip(_cut(ws), _uro(ws))]
+        if romanize is None:
+            self._romanize = None
+        elif romanize not in ("uroman", "cutlet"):
+            raise ValueError(f"romanize must be uroman, cutlet or None, not {romanize!r}")
         self.core = core
         self.fallbacks = 0   # windows where mask fell back to clamp (core too short for the text)
         path = models_dir() / WEIGHTS
@@ -60,7 +78,8 @@ class MmsAligner:
         wave = torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32)).unsqueeze(0)
         wave = torchaudio.functional.resample(wave, sr, SR).to(self.device)
         emission, _ = self.model(wave)
-        norm = [self.normalize(w) for w in word_list]
+        text = self._romanize(word_list) if self._romanize else word_list
+        norm = [self.normalize(w) for w in text]
         keep = [i for i, w in enumerate(norm) if w]
         out: list[tuple[float, float, float | None]] = [(0.0, 0.0, None)] * len(word_list)
         if keep:
