@@ -9,6 +9,8 @@
 | 4 | Charting rules + threshold tuning | – |
 | 5 | Fine-tune on DALI + USDB | – |
 | 6 | Packaging | – |
+| 7 | GUI integration (scope to be grilled) | – |
+| 8 | Built-in chart editor, no external tools (scope to be grilled) | – |
 
 ## Phase 0 – open items
 

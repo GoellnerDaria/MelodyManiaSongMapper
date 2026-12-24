@@ -394,6 +394,8 @@ Run the phases in order; each prompt assumes `CLAUDE.md` holds this guide. Do no
 | 4 | Charting rules + threshold tuning | Line-break F1 and golden overlap improve; test split checked once |
 | 5 | Fine-tune on DALI + USDB | Onset+pitch F1 up, octave errors not up |
 | 6 | Packaging (CLI, optional ONNX) | Fresh-machine install from scripts works |
+| 7 | GUI integration | To be set in its grilling session |
+| 8 | Built-in chart editor (fix charts without external tools) | To be set in its grilling session |
 
 ### Phase 0
 
@@ -460,6 +462,18 @@ runs setup/*.sh, and a README. Optional: export GAME/SingMelody networks to ONNX
 and verify outputs against PyTorch on the dev split. Ship download scripts,
 never weights (several are CC-BY-NC).
 ```
+
+### Phase 7
+
+GUI integration. Scope, design and gate are not set yet: grill them at the start of the phase,
+then write the prompt here.
+
+### Phase 8
+
+A built-in editor for fixing a generated chart (lyrics, timing, pitch, line breaks, GAP/BPM)
+inside Voice Mapper, so no external tool such as UltraSinger or a separate UltraStar editor is
+needed. Scope, design and gate are not set yet: grill them at the start of the phase, then write
+the prompt here.
 
 ## Sources
 
